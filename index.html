@@ -9,7 +9,7 @@
 <style>
 :root{--bg:#09090B;--panel:#141418;--line:#ffffff14;--gold:linear-gradient(135deg,#F8C644,#E0910B);--muted:#a3a3ad}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:#f5f5f7;font:13px Manrope,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;transition:transform .18s,filter .18s}button:hover{filter:brightness(1.1)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:2px solid #F8C644;outline-offset:3px}.shell{max-width:480px;margin:auto}header{padding:20px 18px;border-bottom:1px solid var(--line)}.brand{font:700 14px Unbounded,sans-serif}.brand small{display:block;font:8px Manrope,sans-serif;letter-spacing:1.6px;color:var(--muted);margin-top:7px}main{padding:20px 16px 110px}h1{font:500 25px/1.4 Unbounded,sans-serif;letter-spacing:-.8px}h2{font-size:18px;margin:0 0 14px}h3{font-size:14px}p{line-height:1.85}.gold{color:#F8C644}.muted{font-size:11px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:15px 0}.btn{display:inline-block;text-decoration:none;text-align:center;background:var(--gold);color:#0B0B0F;border:0;border-radius:10px;padding:13px 14px;font-size:11px;font-weight:800}.secondary{background:#ffffff08;border:1px solid var(--line);color:white}.danger{background:#ef444415;color:#ff7575}.wide{width:100%;margin-top:14px}.row,.actions{display:flex;gap:8px;flex-wrap:wrap}.row{align-items:center;justify-content:space-between}.actions{margin-top:12px}label{display:block;font-size:11px;font-weight:700;margin:15px 0 7px}input,textarea,select{width:100%;background:#1e1e24;border:1px solid var(--line);border-radius:12px;padding:12px;color:white;font-size:15px;outline:none}input:focus,textarea:focus,select:focus{border-color:#F8C64480}textarea{min-height:80px;resize:vertical}input[type=checkbox]{width:18px;accent-color:#F8C644}.check{display:flex;align-items:center;gap:8px}.tabs{display:flex;background:#1e1e24;padding:4px;border-radius:12px;margin:20px 0}.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:10px 4px;border-radius:9px;font-size:11px}.tabs .active{background:var(--gold);color:#0B0B0F}.hero{text-align:center;background:radial-gradient(ellipse at 50% 30%,#F8C64417,transparent 68%);padding:15px 10px}.hero svg{width:230px;height:150px}.hero h1{color:#F8C644;font-size:28px;margin:4px 0}.password{position:relative}.password input{padding-right:75px}.password button{position:absolute;right:5px;top:8px;border:0;background:none;color:var(--muted);font-size:10px;padding:8px}.error{color:#ffb6aa;font-size:11px;line-height:1.9}.notice{border-left:2px solid #F8C644;background:#F8C64407;padding:10px 12px;font-size:11px;line-height:1.9;margin:15px 0}.badge{background:#F8C64412;color:#F8C644;font-size:9px;padding:6px 8px;border-radius:6px}.detail{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.detail span{color:var(--muted)}.employee{padding:14px 0;border-top:1px solid var(--line)}.grid,.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats strong{display:block;font-size:20px;color:#F8C644}.line{padding:13px;border-radius:12px;color:#86efac;background:#22c55e12;border:1px solid #22c55e35;margin-top:14px}.offline{color:var(--muted);background:#ffffff04;border-color:var(--line)}.dot{width:8px;height:8px;border-radius:50%;background:#73737e;display:inline-block}.dot.green{background:#22c55e;box-shadow:0 0 0 4px #22c55e12}details.order{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin:14px 0;overflow:hidden}summary{padding:16px;font-size:12px;line-height:1.9;cursor:pointer}.order-body{padding:0 16px 18px}.empty{text-align:center;padding:28px 16px}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);padding:12px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);z-index:10}.nav div{display:flex;background:#1f1f25ed;backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:16px;padding:5px}.nav button{flex:1;min-width:0;padding:12px 2px;background:none;border:0;color:var(--muted);border-radius:10px;font-size:9px}.nav .active{background:var(--gold);color:#0B0B0F}.ptt{display:block;width:140px;height:140px;border-radius:50%;background:var(--gold);color:#0B0B0F;border:0;margin:35px auto;touch-action:none;user-select:none;box-shadow:0 0 0 12px #F8C64408;font-size:28px}.ptt small{display:block;font-size:9px;font-weight:800}.recording{animation:pulse 1s infinite}audio{width:100%;height:38px}.avatar{width:65px;height:65px;object-fit:cover;border-radius:50%}dialog{width:min(460px,calc(100% - 24px));max-height:88dvh;overflow:auto;background:var(--panel);color:white;border:1px solid var(--line);border-radius:18px;padding:20px}dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}dialog img{max-width:100%;max-height:60vh;object-fit:contain}#toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;background:#F8C644;color:#0B0B0F;padding:12px 17px;border-radius:10px;font-size:12px;z-index:30}.reveal{animation:enter .45s both}@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes pulse{50%{box-shadow:0 0 0 24px #F8C64415}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* ---- Новые стили (toggle, пассажиры, баннер розыгрыша) ---- */
+/* ---- toggle, пассажиры, баннер ---- */
 .toggle{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
 .toggle input{opacity:0;width:0;height:0;position:absolute}
 .toggle>span{position:absolute;inset:0;background:#3a3a42;border-radius:24px;cursor:pointer;transition:.2s}
@@ -29,7 +29,7 @@
 .raffle-inner strong{font:700 14px Unbounded,sans-serif}
 .raffle-inner p{margin:0;font-size:11px;opacity:.9;line-height:1.5}
 .raffle-inner .gold{color:#F8C644;font-weight:700;font-size:11px}
-/* ---- Стилизованные кнопки-значки загрузки файлов ---- */
+/* ---- file-icon ---- */
 .file-icon-wrap{display:flex;align-items:center;gap:10px;margin-top:0}
 .file-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:#1e1e24;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:#F8C644;padding:0;transition:transform .18s,filter .18s,background .18s;flex-shrink:0}
 .file-icon:hover{filter:brightness(1.15);background:#2a2a30}
@@ -37,9 +37,26 @@
 .file-icon:focus-visible{outline:2px solid #F8C644;outline-offset:3px}
 .file-icon svg{width:20px;height:20px;pointer-events:none}
 .file-icon-wrap .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:11px;color:var(--muted)}
+/* ---- Pull-to-Refresh ---- */
+html,body{overscroll-behavior-y:none}
+#ptr{position:fixed;top:0;left:50%;width:44px;height:44px;border-radius:50%;background:#1e1e24;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#F8C644;z-index:20;pointer-events:none;opacity:0;transform:translate(-50%,-100%);will-change:transform,opacity}
+#ptr.active{transition:none}
+#ptr.releasing{transition:transform .25s ease-out,opacity .25s ease-out}
+#ptr.loading{transform:translate(-50%,16px);opacity:1}
+#ptr .ptr-arrow{width:20px;height:20px;transition:transform .15s ease-out;transform-origin:center}
+#ptr .ptr-spinner{display:none;width:20px;height:20px;border:2px solid #F8C64440;border-top-color:#F8C644;border-radius:50%;animation:ptr-spin .8s linear infinite}
+#ptr.loading .ptr-spinner{display:block}
+#ptr.loading .ptr-arrow{display:none}
+@keyframes ptr-spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
+<div id="ptr" aria-hidden="true">
+  <svg class="ptr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12l7 7 7-7"/>
+  </svg>
+  <div class="ptr-spinner"></div>
+</div>
 <div class="shell">
 <header><div class="row"><div class="brand"><span class="gold">▦</span> КОМФОРТ<small>ТАКСИ И ДОСТАВКА · ШКЛОВ</small></div><button id="logout" type="button" class="btn secondary" hidden>Выход</button></div></header>
 <main>
@@ -80,7 +97,7 @@ let registration = false, busy = false, connected = false, generation = 0, modal
 
 let orders = {}, staff = {}, privateData = {}, fuel = {}, messages = {}, allOrders = {}, allReady = false;
 let stand = null, stops = [], privateStops = new Map();
-let settings = { city: 6, season: 'summer', winter_percent: 20, wait_rate: 0.5, bank: '', card: '', routes: {}, stats_reset_today_at: null, stats_reset_all_at: null };
+let settings = { city: 6, season: 'summer', winter_percent: 20, wait_rate: 0.5, bank: '', card: '', routes: {}, stats_reset_today_at: null, stats_reset_today_date: null, stats_reset_all_at: null };
 let period = 'today', toastTimer;
 let recorder = null, mic = null, starting = false, recording = false, sending = false;
 let released = false, discard = false, recordTimer, clockTimer, micBusy = false, clearBusy = false;
@@ -88,7 +105,6 @@ let sound = false, playing = null, audioQueue = [], radioReady = false, paymentR
 let publishedVersion = null, pendingVersion = null, updateTimer;
 let activeRaffle = null, raffleBannerShown = false;
 
-/* --- звук входящего заказа --- */
 let orderRingCtx = null, orderRingTimer = null, orderRingPlaying = false;
 const lastNewOrderIds = new Set();
 const skippedOrders = new Set();
@@ -145,6 +161,10 @@ function plate(v) {
   if (!/^\d{4}[A-Z]{2}[1-7]$/.test(s)) throw problem('Госномер: 1234 AB-6.');
   return s.slice(0,4) + ' ' + s.slice(4,6) + '-' + s.slice(6);
 }
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 
 function mode(v) {
   if (busy) return; registration = v;
@@ -181,7 +201,6 @@ function mapLink(a) {
   return `<a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a + ', Беларусь')}">Карта ↗</a>`;
 }
 
-/* ---- звук входящего заказа (Web Audio API) ---- */
 function playOrderTone(ctx) {
   const now = ctx.currentTime;
   const notes = [659.25, 830.61, 987.77];
@@ -240,7 +259,6 @@ document.addEventListener('click', e => {
   }
 });
 
-/* ---- кнопки-значки для загрузки файлов ---- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-file-trigger]');
   if (!t) return;
@@ -356,7 +374,6 @@ async function loadVersion() {
   }
 }
 
-/* ---- активный розыгрыш / баннер ---- */
 async function loadRaffle() {
   const { data } = await sb.from('raffles').select('*').order('created_at', { ascending: false }).limit(1).maybeSingle();
   activeRaffle = data;
@@ -865,9 +882,20 @@ function effectiveStart() {
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const baseStart = startPeriod();
+
+  // "Сброс всего": применяется ко всем периодам (all time)
   const allResetTs = settings.stats_reset_all_at ? new Date(settings.stats_reset_all_at).getTime() : 0;
-  const todayResetTs = settings.stats_reset_today_at ? new Date(settings.stats_reset_today_at).getTime() : 0;
-  const todayCut = (period === 'today' && todayResetTs >= todayStart) ? todayResetTs : 0;
+
+  // "Сброс за сегодня": применяется ТОЛЬКО к периоду "Сегодня" и ТОЛЬКО в день сброса
+  let todayCut = 0;
+  if (period === 'today' && settings.stats_reset_today_at) {
+    const resetTs = new Date(settings.stats_reset_today_at).getTime();
+    const isSameDay = settings.stats_reset_today_date
+      ? String(settings.stats_reset_today_date) === today()
+      : resetTs >= todayStart;
+    if (isSameDay) todayCut = resetTs;
+  }
+
   return Math.max(baseStart, allResetTs, todayCut);
 }
 
@@ -913,23 +941,30 @@ function resetStatsDialog(kind) {
   const isToday = kind === 'today';
   const title = isToday ? 'Сбросить статистику за сегодня?' : 'Сбросить всю статистику?';
   const desc = isToday
-    ? 'Заработок и счётчик выполненных заказов за текущий день обнулятся. Заказы за прошлые дни сохранятся.'
-    : 'Весь заработок и счётчик выполненных заказов за всё время обнулятся. Это действие нельзя отменить.';
+    ? 'Заработок и счётчик выполненных заказов <strong>за текущий день</strong> обнулятся. Показатели за 7 дней, месяц и год останутся прежними. Заказы и чеки в базе не удаляются.'
+    : 'Весь заработок и счётчик выполненных заказов <strong>за всё время</strong> обнулятся, включая показатели за 7 дней, месяц и год. Действие необратимо. Заказы и чеки в базе не удаляются.';
   modal(title, `<p class="muted">${desc}</p><p id="resetErr" class="error"></p><div class="actions"><button type="button" class="btn secondary" id="resetCancel">Отмена</button><button type="button" class="btn danger" id="resetConfirm">Сбросить</button></div>`);
-  $('resetCancel').onclick = () => $('modal').close();
+  $('resetCancel').onclick = () => { if (!modalBusy) $('modal').close(); };
   $('resetConfirm').onclick = async () => {
     const b = $('resetConfirm'); b.disabled = true; modalBusy = true;
+    $('resetErr').textContent = '';
     try {
-      const now = new Date().toISOString();
-      const patch = isToday ? { stats_reset_today_at: now } : { stats_reset_all_at: now };
+      if (!connected) throw problem('Нет соединения.');
+      const nowIso = new Date().toISOString();
+      const patch = isToday
+        ? { stats_reset_today_at: nowIso, stats_reset_today_date: today() }
+        : { stats_reset_all_at: nowIso };
       const { error } = await sb.from('settings').update(patch).eq('id', 1);
       if (error) throw error;
-      if (isToday) settings.stats_reset_today_at = now; else settings.stats_reset_all_at = now;
+      Object.assign(settings, patch);
       $('modal').close();
       toast(isToday ? 'Статистика за сегодня сброшена.' : 'Вся статистика сброшена.');
       render();
-    } catch (e) { $('resetErr').textContent = err(e); }
-    finally { b.disabled = false; modalBusy = false; }
+    } catch (e) {
+      $('resetErr').textContent = err(e);
+    } finally {
+      b.disabled = false; modalBusy = false;
+    }
   };
 }
 document.addEventListener('click', e => {
@@ -1033,10 +1068,6 @@ document.addEventListener('click', e => {
 /* ============================================================
    ТОПЛИВО
    ============================================================ */
-function today() {
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
 function fuelDialog() {
   if (!driver()) return;
   const people = owner() ? Object.entries(staff).filter(([,p]) => ['owner','driver'].includes(p.role)) : [[user.id, me]];
@@ -1687,94 +1718,95 @@ setInterval(() => document.querySelectorAll('[data-eta]').forEach(n => {
 window.addEventListener('pagehide', () => { stopRecord(true); stopPlayback(); stopOrderRing(); });
 
 /* ============================================================
-   EDGE FUNCTION manage-employee (скопируйте в
-   supabase/functions/manage-employee/index.ts и задеплойте)
-   ============================================================
-
-   import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-   import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-   const cors = {
-     "Access-Control-Allow-Origin": "*",
-     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-   };
-
-   serve(async (req) => {
-     if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-
-     const authHeader = req.headers.get("Authorization")!;
-     const supabaseUser = createClient(
-       Deno.env.get("SUPABASE_URL")!,
-       Deno.env.get("SUPABASE_ANON_KEY")!,
-       { global: { headers: { Authorization: authHeader } } }
-     );
-
-     const { data: { user } } = await supabaseUser.auth.getUser();
-     if (!user) return new Response(JSON.stringify({ error: "Не авторизован" }), { status: 401, headers: cors });
-
-     const admin = createClient(
-       Deno.env.get("SUPABASE_URL")!,
-       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-     );
-
-     const { data: profile } = await admin.from("profiles").select("role").eq("id", user.id).single();
-     if (profile?.role !== "owner") {
-       return new Response(JSON.stringify({ error: "Только владелец" }), { status: 403, headers: cors });
-     }
-
-     const body = await req.json();
-
-     if (body.action === "create") {
-       const { data: created, error } = await admin.auth.admin.createUser({
-         email: body.phone.slice(1) + "@phone.rchjucmnkpkyzuwabhzz.invalid",
-         password: body.password,
-         email_confirm: true,
-         user_metadata: { name: body.name, phone: body.phone },
-       });
-       if (error) return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: cors });
-
-       await admin.from("profiles").upsert({
-         id: created.user.id,
-         name: body.name,
-         phone: body.phone,
-         role: "driver",
-         car: body.car,
-         plate: body.plate,
-         blocked: false,
-         online: false,
-       });
-
-       return new Response(JSON.stringify({ uid: created.user.id }), { headers: cors });
-     }
-
-     if (body.action === "fire") {
-       await admin.from("profiles").update({ role: "client", online: false, car: "", plate: "" }).eq("id", body.uid);
-       return new Response(JSON.stringify({ ok: true }), { headers: cors });
-     }
-
-     if (body.action === "block") {
-       await admin.from("profiles").update({ blocked: true, online: false }).eq("id", body.uid);
-       return new Response(JSON.stringify({ ok: true }), { headers: cors });
-     }
-
-     if (body.action === "unblock") {
-       await admin.from("profiles").update({ blocked: false }).eq("id", body.uid);
-       return new Response(JSON.stringify({ ok: true }), { headers: cors });
-     }
-
-     if (body.action === "approve") {
-       await admin.from("profiles").update({ role: "driver", application: null }).eq("id", body.uid);
-       return new Response(JSON.stringify({ ok: true }), { headers: cors });
-     }
-
-     if (body.action === "reject") {
-       await admin.from("profiles").update({ application: null }).eq("id", body.uid);
-       return new Response(JSON.stringify({ ok: true }), { headers: cors });
-     }
-
-     return new Response(JSON.stringify({ error: "Неизвестное действие" }), { status: 400, headers: cors });
-   });
+   PULL-TO-REFRESH (iOS Safari + Android)
    ============================================================ */
+(function initPullToRefresh() {
+  const ptr = document.getElementById('ptr');
+  if (!ptr) return;
+  const THRESHOLD = 70;
+  const MAX_PULL = 120;
+  const RESISTANCE = 0.55;
+  let startY = 0, startX = 0, currentY = 0;
+  let pulling = false, loading = false, tracking = false;
+  const arrow = ptr.querySelector('.ptr-arrow');
+
+  function setPosition(pull) {
+    const distance = Math.min(pull, MAX_PULL);
+    const progress = Math.min(distance / THRESHOLD, 1);
+    const translateY = -44 + distance;
+    ptr.style.transform = `translate(-50%, ${translateY}px)`;
+    ptr.style.opacity = String(Math.min(progress + 0.2, 1));
+    if (arrow) arrow.style.transform = `rotate(${progress * 180}deg)`;
+  }
+  function reset() {
+    ptr.classList.remove('active');
+    ptr.classList.add('releasing');
+    ptr.style.transform = 'translate(-50%, -100%)';
+    ptr.style.opacity = '0';
+    if (arrow) arrow.style.transform = 'rotate(0deg)';
+    setTimeout(() => ptr.classList.remove('releasing'), 300);
+  }
+  function showLoading() {
+    loading = true;
+    ptr.classList.remove('releasing');
+    ptr.classList.add('loading', 'active');
+    ptr.style.transform = 'translate(-50%, 16px)';
+    ptr.style.opacity = '1';
+  }
+  function hardReload() {
+    showLoading();
+    try {
+      if ('caches' in window) {
+        caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).catch(() => {});
+      }
+    } catch {}
+    setTimeout(() => {
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('_pr', String(Date.now()));
+        location.replace(u.href);
+      } catch { location.reload(); }
+    }, 80);
+  }
+  function onTouchStart(e) {
+    if (loading || window.scrollY > 0 || e.touches.length !== 1) return;
+    tracking = true; pulling = false;
+    startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+    currentY = startY;
+  }
+  function onTouchMove(e) {
+    if (!tracking || loading) return;
+    if (e.touches.length !== 1) { tracking = false; if (pulling) { pulling = false; reset(); } return; }
+    currentY = e.touches[0].clientY;
+    const deltaY = currentY - startY;
+    const deltaX = e.touches[0].clientX - startX;
+    if (Math.abs(deltaX) > Math.abs(deltaY) * 1.2 && Math.abs(deltaX) > 10) {
+      tracking = false; if (pulling) { pulling = false; reset(); } return;
+    }
+    if (deltaY <= 0) { if (pulling) { pulling = false; reset(); } return; }
+    if (window.scrollY > 0) { if (pulling) { pulling = false; reset(); } tracking = false; return; }
+    if (e.cancelable) e.preventDefault();
+    if (!pulling && deltaY > 8) {
+      pulling = true;
+      ptr.classList.add('active');
+      ptr.classList.remove('releasing');
+    }
+    if (pulling) setPosition(deltaY * RESISTANCE);
+  }
+  function onTouchEnd() {
+    if (!tracking) return;
+    const wasPulling = pulling;
+    tracking = false; pulling = false;
+    if (!wasPulling || loading) return;
+    const pull = (currentY - startY) * RESISTANCE;
+    if (pull >= THRESHOLD) hardReload(); else reset();
+  }
+  document.addEventListener('touchstart', onTouchStart, { passive: true });
+  document.addEventListener('touchmove', onTouchMove, { passive: false });
+  document.addEventListener('touchend', onTouchEnd, { passive: true });
+  document.addEventListener('touchcancel', onTouchEnd, { passive: true });
+})();
 </script>
 </body>
 </html>
