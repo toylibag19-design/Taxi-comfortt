@@ -29,6 +29,14 @@
 .raffle-inner strong{font:700 14px Unbounded,sans-serif}
 .raffle-inner p{margin:0;font-size:11px;opacity:.9;line-height:1.5}
 .raffle-inner .gold{color:#F8C644;font-weight:700;font-size:11px}
+/* ---- Стилизованные кнопки-значки загрузки файлов ---- */
+.file-icon-wrap{display:flex;align-items:center;gap:10px;margin-top:0}
+.file-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:#1e1e24;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:#F8C644;padding:0;transition:transform .18s,filter .18s,background .18s;flex-shrink:0}
+.file-icon:hover{filter:brightness(1.15);background:#2a2a30}
+.file-icon:active{transform:scale(.96)}
+.file-icon:focus-visible{outline:2px solid #F8C644;outline-offset:3px}
+.file-icon svg{width:20px;height:20px;pointer-events:none}
+.file-icon-wrap .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -72,7 +80,7 @@ let registration = false, busy = false, connected = false, generation = 0, modal
 
 let orders = {}, staff = {}, privateData = {}, fuel = {}, messages = {}, allOrders = {}, allReady = false;
 let stand = null, stops = [], privateStops = new Map();
-let settings = { city: 6, season: 'summer', winter_percent: 20, wait_rate: 0.5, bank: '', card: '', routes: {} };
+let settings = { city: 6, season: 'summer', winter_percent: 20, wait_rate: 0.5, bank: '', card: '', routes: {}, stats_reset_today_at: null, stats_reset_all_at: null };
 let period = 'today', toastTimer;
 let recorder = null, mic = null, starting = false, recording = false, sending = false;
 let released = false, discard = false, recordTimer, clockTimer, micBusy = false, clearBusy = false;
@@ -232,6 +240,25 @@ document.addEventListener('click', e => {
   }
 });
 
+/* ---- кнопки-значки для загрузки файлов ---- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-file-trigger]');
+  if (!t) return;
+  e.preventDefault();
+  const inp = $(t.dataset.fileTrigger);
+  if (inp) inp.click();
+});
+document.addEventListener('change', e => {
+  if (!e.target.matches('input[type="file"]') || !e.target.id) return;
+  const labels = { avatarFile: 'avatarFileName', raffleBgFile: 'raffleBgFileName' };
+  const labelId = labels[e.target.id];
+  if (!labelId) return;
+  const el = $(labelId);
+  if (!el) return;
+  const file = e.target.files && e.target.files[0];
+  el.textContent = file ? file.name : 'Файл не выбран';
+});
+
 /* ============================================================
    SUPABASE-ХЕЛПЕРЫ
    ============================================================ */
@@ -262,7 +289,6 @@ async function loadOrders() {
   if (error) throw error;
   orders = Object.fromEntries((data || []).map(o => [String(o.id), o]));
 
-  // --- звук при появлении новых заказов, только для онлайн-водителей ---
   const currentNewIds = new Set(
     Object.entries(orders)
       .filter(([,o]) => o.status === 'new' && !o.driver_id)
@@ -763,7 +789,7 @@ document.addEventListener('click', async e => {
    ПРОФИЛЬ
    ============================================================ */
 function profileScreen() {
-  $('content').innerHTML = `${driver() ? `<section class="panel" id="selfWorker">${employee(user.id, me)}</section>` : ''}<section class="panel">${me.avatar ? `<img class="avatar" src="${esc(me.avatar)}" alt="Аватар">` : ''}<h2>${esc(me.name)}</h2><form id="profileForm"><label>Имя<input id="profileName" required maxlength="60" value="${esc(me.name)}"></label><label>Телефон<input id="profilePhone" required value="${esc(me.phone)}"></label><label>Аватар<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></label>${driver() ? `<label>Марка авто<input id="car" required maxlength="60" value="${esc(me.car || '')}"></label><label>Госномер<input id="plate" required value="${esc(me.plate || '')}"></label>` : ''}<button class="btn wide">Сохранить</button></form>${!driver() ? `<button type="button" id="apply" class="btn secondary wide">${me.application ? 'Заявка отправлена' : 'Стать водителем'}</button>` : ''}</section><section class="panel"><h2>Промокоды</h2><div id="promoList"><p class="muted">Загрузка…</p></div></section>`;
+  $('content').innerHTML = `${driver() ? `<section class="panel" id="selfWorker">${employee(user.id, me)}</section>` : ''}<section class="panel">${me.avatar ? `<img class="avatar" src="${esc(me.avatar)}" alt="Аватар">` : ''}<h2>${esc(me.name)}</h2><form id="profileForm"><label>Имя<input id="profileName" required maxlength="60" value="${esc(me.name)}"></label><label>Телефон<input id="profilePhone" required value="${esc(me.phone)}"></label><label>Аватар</label><div class="file-icon-wrap"><button type="button" class="file-icon" data-file-trigger="avatarFile" aria-label="Загрузить аватар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><span id="avatarFileName" class="muted">Файл не выбран</span></div><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>${driver() ? `<label>Марка авто<input id="car" required maxlength="60" value="${esc(me.car || '')}"></label><label>Госномер<input id="plate" required value="${esc(me.plate || '')}"></label>` : ''}<button class="btn wide">Сохранить</button></form>${!driver() ? `<button type="button" id="apply" class="btn secondary wide">${me.application ? 'Заявка отправлена' : 'Стать водителем'}</button>` : ''}</section><section class="panel"><h2>Промокоды</h2><div id="promoList"><p class="muted">Загрузка…</p></div></section>`;
 
   $('profileForm').onsubmit = async e => {
     e.preventDefault();
@@ -776,6 +802,8 @@ function profileScreen() {
       const { data: updated, error } = await sb.from('profiles').update(p).eq('id', user.id).select().single();
       if (error) throw error;
       me = updated;
+      if ($('avatarFile')) $('avatarFile').value = '';
+      if ($('avatarFileName')) $('avatarFileName').textContent = 'Файл не выбран';
       $('appError').textContent = '';
       refresh();
       toast('Профиль сохранён.');
@@ -831,8 +859,25 @@ function periodTabs() {
 function periodFuel(id) {
   return Object.values(fuel).filter(r => (!id || r.employee_id === id) && new Date(r.date + 'T12:00:00').getTime() >= startPeriod());
 }
+
+/* ---- эффективный старт с учётом сбросов статистики ---- */
+function effectiveStart() {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const baseStart = startPeriod();
+  const allResetTs = settings.stats_reset_all_at ? new Date(settings.stats_reset_all_at).getTime() : 0;
+  const todayResetTs = settings.stats_reset_today_at ? new Date(settings.stats_reset_today_at).getTime() : 0;
+  const todayCut = (period === 'today' && todayResetTs >= todayStart) ? todayResetTs : 0;
+  return Math.max(baseStart, allResetTs, todayCut);
+}
+
 function accounting(id) {
-  const a = Object.values(owner() ? orders : allReady ? allOrders : orders).filter(o => o.status === 'done' && new Date(o.completed_at).getTime() >= startPeriod() && (!id || o.driver_id === id));
+  const start = effectiveStart();
+  const a = Object.values(owner() ? orders : allReady ? allOrders : orders).filter(o =>
+    o.status === 'done' &&
+    new Date(o.completed_at).getTime() >= start &&
+    (!id || o.driver_id === id)
+  );
   let cash = 0, card = 0, fc = 0, fb = 0, liters = 0;
   for (const o of a) {
     if (o.payment === 'cash') cash += Number(o.price || 0); else card += Number(o.price || 0);
@@ -846,15 +891,51 @@ function accounting(id) {
   }
   return `<div class="stats"><div><strong>${a.length}</strong><p class="muted">Заказов</p></div><div><strong>${money(cash + card)}</strong><p class="muted">Заработок</p></div><div><strong>${money(cash)}</strong><p class="muted">Наличными</p></div><div><strong>${money(card)}</strong><p class="muted">На карту</p></div><div><strong>${money(fc + fb)}</strong><p class="muted">Расходы на топливо</p></div><div><strong>${liters.toFixed(2)} л</strong><p class="muted">Заправлено</p></div></div><div class="detail"><span>Расчётный остаток наличных</span><strong>${money(cash - fc)}</strong></div><div class="detail"><span>Расчётный остаток на карте</span><strong>${money(card - fb)}</strong></div>`;
 }
+
 function fuelList(id) {
   return periodFuel(id).sort((a,b) => b.date.localeCompare(a.date)).map(r => `<article class="employee"><div class="row"><strong>${esc(r.employee_name || staff[r.employee_id]?.name || 'Сотрудник')}</strong><span class="badge">${esc(r.date)}</span></div><p class="muted">${esc(r.vehicle)} · ${esc(r.station || 'АЗС не указана')}<br>${esc(r.type)} · ${r.liters} л · ${Number(r.price).toFixed(3)} BYN/л<br>${r.payment === 'card' ? 'Карта' : 'Наличные'} · ${money(r.amount)}</p>${r.has_receipt ? `<button type="button" class="btn secondary" data-fuel-receipt="${r.id}">Чек АЗС</button>` : ''}</article>`).join('') || '<p class="muted">Заправок за период пока нет.</p>';
 }
+
 function stats() {
   $('content').innerHTML = `<section class="panel"><h2>${owner() ? 'Деньги и топливо автопарка' : 'Мои деньги и топливо'}</h2>${periodTabs()}${accounting(owner() ? null : user.id)}<p class="muted">Расчёт по заказам и заправкам за период. Сдача кассы, переводы и прочие расходы не учтены. Это не банковская выписка.</p><button type="button" class="btn secondary wide" data-add-fuel>+ Заправка на АЗС</button></section>${owner() ? `<section class="panel"><h2>По сотрудникам</h2>${[...new Set([...Object.keys(staff).filter(id => ['driver','owner'].includes(staff[id].role)), ...Object.values(orders).map(o => o.driver_id).filter(Boolean)])].map(id => `<article class="employee"><h3>${esc(staff[id]?.name || Object.values(orders).find(o => o.driver_id === id)?.driver_name || 'Сотрудник')}</h3>${accounting(id)}</article>`).join('')}</section>` : ''}<section class="panel"><h2>Заправки и чеки</h2>${fuelList(owner() ? null : user.id)}</section>`;
 }
+
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-period]');
   if (b) { period = b.dataset.period; render(); }
+});
+
+/* ============================================================
+   СБРОС СТАТИСТИКИ (owner)
+   ============================================================ */
+function resetStatsDialog(kind) {
+  if (!owner()) return;
+  const isToday = kind === 'today';
+  const title = isToday ? 'Сбросить статистику за сегодня?' : 'Сбросить всю статистику?';
+  const desc = isToday
+    ? 'Заработок и счётчик выполненных заказов за текущий день обнулятся. Заказы за прошлые дни сохранятся.'
+    : 'Весь заработок и счётчик выполненных заказов за всё время обнулятся. Это действие нельзя отменить.';
+  modal(title, `<p class="muted">${desc}</p><p id="resetErr" class="error"></p><div class="actions"><button type="button" class="btn secondary" id="resetCancel">Отмена</button><button type="button" class="btn danger" id="resetConfirm">Сбросить</button></div>`);
+  $('resetCancel').onclick = () => $('modal').close();
+  $('resetConfirm').onclick = async () => {
+    const b = $('resetConfirm'); b.disabled = true; modalBusy = true;
+    try {
+      const now = new Date().toISOString();
+      const patch = isToday ? { stats_reset_today_at: now } : { stats_reset_all_at: now };
+      const { error } = await sb.from('settings').update(patch).eq('id', 1);
+      if (error) throw error;
+      if (isToday) settings.stats_reset_today_at = now; else settings.stats_reset_all_at = now;
+      $('modal').close();
+      toast(isToday ? 'Статистика за сегодня сброшена.' : 'Вся статистика сброшена.');
+      render();
+    } catch (e) { $('resetErr').textContent = err(e); }
+    finally { b.disabled = false; modalBusy = false; }
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-reset-stats]');
+  if (!b || !owner()) return;
+  resetStatsDialog(b.dataset.resetStats);
 });
 
 /* ============================================================
@@ -862,7 +943,10 @@ document.addEventListener('click', e => {
    ============================================================ */
 function manage() {
   if (!owner()) return;
-  $('content').innerHTML = `<section class="panel"><h2>Сводка автопарка</h2>${periodTabs()}${accounting(null)}<button type="button" class="btn secondary wide" data-tab="stats">Подробная статистика</button></section><section class="panel" data-workers>${workers()}</section><section class="panel"><h2>Заявки и сотрудники</h2>${Object.entries(staff).filter(([id]) => id !== user.id).map(([id,p]) => `<div class="employee"><strong>${esc(p.name)}</strong><p class="muted">${esc(p.phone || '')}${p.application ? '<br>' + esc(p.application.car) + ' · ' + esc(p.application.plate) : ''}</p><div class="actions">${p.application ? `<button type="button" class="btn" data-person="approve" data-id="${id}">Принять</button><button type="button" class="btn danger" data-person="reject" data-id="${id}">Отклонить</button>` : ''}${p.role === 'driver' ? `<button type="button" class="btn danger" data-person="fire" data-id="${id}">Уволить</button>` : ''}<button type="button" class="btn danger" data-person="${p.blocked ? 'unblock' : 'block'}" data-id="${id}">${p.blocked ? 'Разблокировать' : 'Блокировать'}</button></div></div>`).join('') || '<p class="muted">Заявок пока нет.</p>'}</section><section class="panel"><h2>Тарифы и оплата</h2><form id="settingsForm"><label>Сезон<select id="season"><option value="summer" ${settings.season === 'summer' ? 'selected' : ''}>Летний</option><option value="winter" ${settings.season === 'winter' ? 'selected' : ''}>Зимний</option></select></label><label>Зимняя надбавка, %<input id="winterPercent" type="number" min="0" max="300" required value="${settings.winter_percent}"></label><label>По Шклову, BYN<input id="city" type="number" min="1" step=".01" required value="${settings.city}"></label><label>Ожидание, BYN/мин<input id="waitRate" type="number" min=".01" step=".01" required value="${settings.wait_rate}"></label><label>Банк<input id="bankName" maxlength="80" value="${esc(settings.bank)}"></label><label>Карта<input id="cardNumber" maxlength="23" value="${esc(settings.card)}"></label><button class="btn wide">Сохранить</button></form><h3>Направления</h3>${Object.entries(routes()).map(([n,p]) => `<div class="detail"><span>${esc(n)}</span><button type="button" class="btn secondary" data-route="${esc(n)}">${money(p)}</button></div>`).join('')}<button type="button" id="newRoute" class="btn secondary wide">Добавить направление</button></section><section class="panel"><h2>Управление розыгрышами и акциями</h2><form id="raffleForm"><label>Название акции<input id="raffleTitle" required maxlength="80"></label><label>Условия участия<textarea id="raffleConditions" maxlength="500"></textarea></label><label>Приз<select id="rafflePrize"><option>Бесплатная поездка от 40 BYN</option><option>Скидка 15%</option><option>Скидка 20%</option><option>Скидка 50%</option><option value="custom">Свой вариант</option></select></label><div id="customPrizeWrap" hidden><label>Свой приз<input id="raffleCustomPrize" maxlength="120"></label></div><label>Фон баннера — URL<input id="raffleBgUrl" placeholder="https://..."></label><label>Или файл с устройства<input id="raffleBgFile" type="file" accept="image/*"></label><p id="raffleError" class="error"></p><button id="raffleStart" class="btn wide">Запустить розыгрыш</button></form><div id="raffleStatus"></div></section><section class="panel"><h2>АЗС и топливо</h2><button type="button" class="btn secondary wide" data-add-fuel>+ Заправка с чеком</button><div id="fuelList">${fuelList(null)}</div></section><section class="panel"><h2>Обновление у всех</h2><p class="muted">Текущая версия: ${APP_VERSION}</p><p id="publishedVersion" class="muted">${publishedVersion ? 'Опубликовано: ' + esc(publishedVersion) : ''}</p><form id="versionForm"><label>Версия нового файла<input id="newVersion" required maxlength="40" placeholder="1.0.4"></label><p class="muted">Сначала разместите новый index.html на общем HTTPS-адресе. Затем опубликуйте его версию. Открытые устройства загрузят новый файл; офлайн-устройства — после подключения.</p><p id="versionError" class="error"></p><button id="publishVersion" class="btn wide">Опубликовать обновление у всех</button></form></section><h2>Активные заказы</h2>${Object.entries(orders).filter(([,o]) => active(o)).map(([id,o]) => orderCard(id, o)).join('') || emptyOrders()}`;
+  const todayReset = settings.stats_reset_today_at ? new Date(settings.stats_reset_today_at).toLocaleString('ru-RU') : 'не сбрасывалось';
+  const allReset = settings.stats_reset_all_at ? new Date(settings.stats_reset_all_at).toLocaleString('ru-RU') : 'не сбрасывалось';
+
+  $('content').innerHTML = `<section class="panel"><h2>Сводка автопарка</h2>${periodTabs()}${accounting(null)}<button type="button" class="btn secondary wide" data-tab="stats">Подробная статистика</button></section><section class="panel"><h2>Управление статистикой</h2><p class="muted">Сброс затрагивает расчёт заработка и счётчика выполненных заказов. Сами заказы и чеки при этом не удаляются.</p><div class="actions" style="flex-direction:column;align-items:stretch"><button type="button" class="btn secondary" data-reset-stats="today">Сбросить статистику за сегодня</button><button type="button" class="btn danger" data-reset-stats="all">Сбросить всю статистику под ноль</button></div><p class="muted" style="margin-top:10px">Сегодня: ${esc(todayReset)} · Всё время: ${esc(allReset)}</p></section><section class="panel" data-workers>${workers()}</section><section class="panel"><h2>Заявки и сотрудники</h2>${Object.entries(staff).filter(([id]) => id !== user.id).map(([id,p]) => `<div class="employee"><strong>${esc(p.name)}</strong><p class="muted">${esc(p.phone || '')}${p.application ? '<br>' + esc(p.application.car) + ' · ' + esc(p.application.plate) : ''}</p><div class="actions">${p.application ? `<button type="button" class="btn" data-person="approve" data-id="${id}">Принять</button><button type="button" class="btn danger" data-person="reject" data-id="${id}">Отклонить</button>` : ''}${p.role === 'driver' ? `<button type="button" class="btn danger" data-person="fire" data-id="${id}">Уволить</button>` : ''}<button type="button" class="btn danger" data-person="${p.blocked ? 'unblock' : 'block'}" data-id="${id}">${p.blocked ? 'Разблокировать' : 'Блокировать'}</button></div></div>`).join('') || '<p class="muted">Заявок пока нет.</p>'}</section><section class="panel"><h2>Тарифы и оплата</h2><form id="settingsForm"><label>Сезон<select id="season"><option value="summer" ${settings.season === 'summer' ? 'selected' : ''}>Летний</option><option value="winter" ${settings.season === 'winter' ? 'selected' : ''}>Зимний</option></select></label><label>Зимняя надбавка, %<input id="winterPercent" type="number" min="0" max="300" required value="${settings.winter_percent}"></label><label>По Шклову, BYN<input id="city" type="number" min="1" step=".01" required value="${settings.city}"></label><label>Ожидание, BYN/мин<input id="waitRate" type="number" min=".01" step=".01" required value="${settings.wait_rate}"></label><label>Банк<input id="bankName" maxlength="80" value="${esc(settings.bank)}"></label><label>Карта<input id="cardNumber" maxlength="23" value="${esc(settings.card)}"></label><button class="btn wide">Сохранить</button></form><h3>Направления</h3>${Object.entries(routes()).map(([n,p]) => `<div class="detail"><span>${esc(n)}</span><button type="button" class="btn secondary" data-route="${esc(n)}">${money(p)}</button></div>`).join('')}<button type="button" id="newRoute" class="btn secondary wide">Добавить направление</button></section><section class="panel"><h2>Управление розыгрышами и акциями</h2><form id="raffleForm"><label>Название акции<input id="raffleTitle" required maxlength="80"></label><label>Условия участия<textarea id="raffleConditions" maxlength="500"></textarea></label><label>Приз<select id="rafflePrize"><option>Бесплатная поездка от 40 BYN</option><option>Скидка 15%</option><option>Скидка 20%</option><option>Скидка 50%</option><option value="custom">Свой вариант</option></select></label><div id="customPrizeWrap" hidden><label>Свой приз<input id="raffleCustomPrize" maxlength="120"></label></div><label>Фон баннера — URL<input id="raffleBgUrl" placeholder="https://..."></label><label>Или файл с устройства</label><div class="file-icon-wrap"><button type="button" class="file-icon" data-file-trigger="raffleBgFile" aria-label="Загрузить фон баннера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button><span id="raffleBgFileName" class="muted">Файл не выбран</span></div><input id="raffleBgFile" type="file" accept="image/*" hidden><p id="raffleError" class="error"></p><button id="raffleStart" class="btn wide">Запустить розыгрыш</button></form><div id="raffleStatus"></div></section><section class="panel"><h2>АЗС и топливо</h2><button type="button" class="btn secondary wide" data-add-fuel>+ Заправка с чеком</button><div id="fuelList">${fuelList(null)}</div></section><section class="panel"><h2>Обновление у всех</h2><p class="muted">Текущая версия: ${APP_VERSION}</p><p id="publishedVersion" class="muted">${publishedVersion ? 'Опубликовано: ' + esc(publishedVersion) : ''}</p><form id="versionForm"><label>Версия нового файла<input id="newVersion" required maxlength="40" placeholder="1.0.4"></label><p class="muted">Сначала разместите новый index.html на общем HTTPS-адресе. Затем опубликуйте его версию. Открытые устройства загрузят новый файл; офлайн-устройства — после подключения.</p><p id="versionError" class="error"></p><button id="publishVersion" class="btn wide">Опубликовать обновление у всех</button></form></section><h2>Активные заказы</h2>${Object.entries(orders).filter(([,o]) => active(o)).map(([id,o]) => orderCard(id, o)).join('') || emptyOrders()}`;
 
   $('settingsForm').onsubmit = async e => {
     e.preventDefault();
@@ -902,6 +986,7 @@ function manage() {
       const { error } = await sb.from('raffles').insert({ title, conditions, prize, background: bg, status: 'active' });
       if (error) throw error;
       $('raffleTitle').value = ''; $('raffleConditions').value = ''; $('raffleBgUrl').value = ''; $('raffleBgFile').value = ''; $('raffleCustomPrize').value = '';
+      if ($('raffleBgFileName')) $('raffleBgFileName').textContent = 'Файл не выбран';
       toast('Розыгрыш запущен');
       loadRaffle();
     } catch (err) { $('raffleError').textContent = err(err); }
