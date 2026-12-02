@@ -12,19 +12,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Secret Taxi</title>
 <link rel="manifest" href='data:application/manifest+json,{"name":"Secret Taxi","short_name":"Secret Taxi","start_url":"./","display":"standalone","orientation":"portrait","background_color":"%230A0A0A","theme_color":"%230A0A0A","icons":[{"src":"data:image/svg%2Bxml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 fill=%22%230A0A0A%22/><path d=%22M14 50V28a18 18 0 0 1 36 0v22l-6-4.5-6 4.5-6-4.5-6 4.5-6-4.5-6 4.5z%22 fill=%22%23fff%22/></svg>","sizes":"512x512","type":"image/svg+xml"}]}'>
+<script>
+if ('caches' in window) { caches.keys().then(names => { names.forEach(name => caches.delete(name)); }); }
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{margin:0;padding:0;background:#0A0A0A;height:auto !important;min-height:100vh;overflow-y:auto !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;scroll-behavior:smooth;overscroll-behavior-y:contain}
-body{margin:0;padding:0;background:#0A0A0A;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;width:100%;max-width:100vw;overflow-x:hidden;overflow-y:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;overscroll-behavior-y:contain;padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+html{margin:0;padding:0;background:#0A0A0A;height:auto !important;min-height:100dvh;overflow-y:auto !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;scroll-behavior:smooth;overscroll-behavior-y:contain}
+body{margin:0;padding:0;background:#0A0A0A;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased;width:100%;max-width:100vw;overflow-x:hidden;overflow-y:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;overscroll-behavior-y:contain;padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px)) !important}
 .hidden{display:none !important}
 .muted{color:rgba(255,255,255,.55)}
 .tiny{font-size:12px}
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
 #app-shell{width:100%;padding:0 12px;max-width:100%;overflow:visible}
-main,#view{overflow:visible;padding-bottom:120px}
+main,#view{overflow:visible;padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px)) !important}
 @media (min-width:700px){#app-shell{padding:0 20px}}
 @media (min-width:1400px){#app-shell{max-width:1400px;margin:0 auto}}
 main{padding:0;width:100%}
@@ -72,7 +75,7 @@ textarea.input{resize:vertical;min-height:76px}
 .seg{display:flex;gap:6px;background:#0E0E0E;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:5px}
 .seg button{flex:1;padding:10px;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.5);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:.2s}
 .seg button.on{background:#7C3AED;color:#fff}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:1003;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(10,10,10,.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.12);min-height:76px}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:1003;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(10,10,10,.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.12);min-height:74px}
 #nav button{flex:1;min-width:0;max-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:none;border:0;color:rgba(255,255,255,.42);font-size:10.5px;font-weight:600;font-family:inherit;padding:6px 2px;border-radius:12px;cursor:pointer;transition:.2s}
 #nav button .ic{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
 #nav button .ic svg{width:100%;height:100%;display:block}
@@ -180,6 +183,7 @@ textarea.input{resize:vertical;min-height:76px}
 .fullscreen-overlay .fo-btn:active{transform:scale(.96)}
 .arrival-popup{background:rgba(10,10,10,.98);border:1px solid rgba(252,224,0,.3);box-sizing:border-box}
 .arrival-popup .fo-title{color:#FCE000}
+.cancelled-popup{background:rgba(10,10,10,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);box-sizing:border-box}
 .star-rating{display:flex;gap:6px;justify-content:center;margin:6px 0}
 .star-rating button{background:none;border:0;font-size:44px;line-height:1;color:rgba(255,255,255,.22);cursor:pointer;padding:0;transition:transform .12s,color .15s}
 .star-rating button.on{color:#FCE000;text-shadow:0 0 12px rgba(252,224,0,.5)}
@@ -191,7 +195,6 @@ textarea.input{resize:vertical;min-height:76px}
 .gps-btn:active{transform:scale(.94);background:rgba(255,255,255,.08)}
 .gps-btn svg{width:22px;height:22px}
 
-/* MAP & TAXI SPECIFIC STYLES */
 #driverMapWidget, #passengerMapWidget, #ownerMapWidget {
     width: 100%; height: 100%; min-height: 360px; background: #0A0A0A;
 }
@@ -206,32 +209,33 @@ textarea.input{resize:vertical;min-height:76px}
 }
 .taxi-map-wrap {
     position: fixed; inset: 0; z-index: 1; background: transparent !important; padding-top: 0;
+    pointer-events: auto !important;
 }
 #driverMapWidget {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; display: block !important; width: 100%; height: 100%;
 }
 .taxi-status-pill {
-    position: fixed; top: calc(env(safe-area-inset-top, 12px) + 14px); left: 50%; transform: translateX(-50%);
+    position: fixed; top: calc(env(safe-area-inset-top, 12px) + 12px); left: 50%; transform: translateX(-50%);
     z-index: 50; background: rgba(22,22,24,.92); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.15);
     padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff;
     display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.5);
 }
 .trip-stats-capsule {
-    position: fixed; top: calc(env(safe-area-inset-top, 12px) + 60px); left: 50%; transform: translateX(-50%);
+    position: fixed; top: calc(env(safe-area-inset-top, 12px) + 58px); left: 50%; transform: translateX(-50%);
     z-index: 50; background: rgba(22,22,24,.92); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.15);
     padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff;
     display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.5);
 }
 .taxi-bottom-sheet {
-    position: fixed; bottom: 76px; left: 0; right: 0; z-index: 30;
+    position: fixed; bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; left: 0; right: 0; z-index: 30;
     background: #161618; border-top: 1px solid rgba(255,255,255,0.08); border-radius: 24px 24px 0 0;
     padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 32px rgba(0,0,0,0.75);
-    max-height: 60vh; overflow-y: auto;
+    max-height: calc(100dvh - 150px); overflow-y: auto; pointer-events: auto;
 }
 .taxi-order-overlay {
-    position: fixed; bottom: 76px; left: 12px; right: 12px; z-index: 32;
+    position: fixed; bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; left: 12px; right: 12px; z-index: 32;
     background: #161618; border: 1px solid rgba(255,255,255,0.08); border-radius: 24px 24px 0 0;
-    padding: 20px 16px; box-shadow: 0 -8px 32px rgba(0,0,0,0.75); animation: up .3s ease;
+    padding: 20px 16px; box-shadow: 0 -8px 32px rgba(0,0,0,0.75); animation: up .3s ease; pointer-events: auto;
 }
 .taxi-skip-btn {
     position: absolute; top: 12px; right: 12px; background: #161618; border: 1px solid rgba(255,255,255,0.15);
@@ -255,7 +259,7 @@ textarea.input{resize:vertical;min-height:76px}
     color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer;
 }
 .home-btn {
-    position: fixed; right: 16px; bottom: 90px; z-index: 1001;
+    position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; z-index: 40;
     width: 54px; height: 54px; border-radius: 50%;
     background: #7C3AED; border: none; color: #fff;
     display: flex; align-items: center; justify-content: center;
@@ -264,18 +268,10 @@ textarea.input{resize:vertical;min-height:76px}
 }
 .home-btn:active { transform: scale(0.95); }
 
-/* SLIDER STYLES */
 .slider-container { position: relative; width: 100%; height: 56px; background: #262629; border-radius: 28px; overflow: hidden; touch-action: none; margin-top: 12px; }
 .slider-fill { position: absolute; top: 0; left: 0; height: 100%; width: 100%; background: #7C3AED; transform-origin: right; transition: transform 15s linear; }
 .slider-handle { position: absolute; top: 4px; left: 4px; width: 48px; height: 48px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: grab; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
 .slider-text { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 14px; pointer-events: none; z-index: 1; }
-
-.cancelled-overlay {
-    position: fixed; inset: 0; z-index: 2000;
-    background: rgba(10, 10, 10, 0.6);
-    backdrop-filter: blur(12px);
-    display: flex; align-items: center; justify-content: center; padding: 24px;
-}
 
 @media (orientation:landscape) and (max-height:540px){
 header{padding:calc(6px + env(safe-area-inset-top)) 0 4px;gap:8px}
@@ -299,8 +295,9 @@ body{padding-bottom:calc(105px + env(safe-area-inset-bottom)) !important}
 .fullscreen-overlay .fo-icon{width:56px;height:56px}
 .fullscreen-overlay .fo-title{font-size:26px}
 .fullscreen-overlay .fo-btn{padding:14px 28px;font-size:16px}
-.taxi-bottom-sheet{bottom:52px;max-height:45vh}
-.taxi-order-overlay{bottom:52px}
+.taxi-bottom-sheet{bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important; max-height:45vh}
+.taxi-order-overlay{bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important}
+.home-btn { bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 @media (min-width:640px) and (min-height:520px){
 .panel-grid{grid-template-columns:repeat(3,1fr);gap:14px}
@@ -343,18 +340,15 @@ body{padding-bottom:calc(105px + env(safe-area-inset-bottom)) !important}
 </div>
 <nav id="nav" class="hidden"></nav>
 
-<!-- Floating Home Button -->
 <button id="homeBtn" class="home-btn hidden" title="Домой">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
 </button>
 
-<!-- Shift Timer Capsule -->
 <div id="shiftTimerCapsule" class="hidden taxi-status-pill">
 <div class="line-dot"></div>
 <span id="shiftTimerText">На линии · 00:00:00</span>
 </div>
 
-<!-- Trip Stats Capsule -->
 <div id="tripStatsCapsule" class="hidden trip-stats-capsule">
 <span id="tripTimer">00:00</span>
 <span style="opacity:0.5">|</span>
@@ -363,11 +357,15 @@ body{padding-bottom:calc(105px + env(safe-area-inset-bottom)) !important}
 
 <script>
 'use strict';
+let watchId = null;
+
 (function failsafeSplash() {
 setTimeout(function() {
 try { var s = document.getElementById('splashScreen'); if (s) s.style.display = 'none'; } catch(e){}
 }, 2000);
 })();
+if ('caches' in window) { caches.keys().then(names => { names.forEach(name => caches.delete(name)); }); }
+
 var SUPABASE_URL      = "https://bbhuthatymwazauuywtk.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_Jcjts0tT18zDcldGBMhIng_KZyFqLId";
 var OWNER_EMAIL     = 'toy1bag19@gmail.com';
@@ -403,7 +401,7 @@ var OPTION_PRICES = { child: 2, luggage: 1.5, pet: 1.5, help: 2 };
 var realtimeChannel = null;
 var passengerPollInterval = null;
 var driverPollInterval = null;
-var passengerLastState = { id:null, status:null, receipt_status:null, receipt_url:null, cash_paid_status:null, passenger_coming:false, wait_paid:false, rating:null, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false };
+var passengerLastState = { id:null, status:null, receipt_status:null, receipt_url:null, cash_paid_status:null, passenger_coming:false, wait_paid:false, rating:null, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false, is_completed_by_passenger:false };
 var activeOverlay = null;
 var reviewShownFor = null;
 var arrivalSoundTimerLocal = null;
@@ -412,6 +410,7 @@ var newOrderSubmitting = false;
 var activePassengerOrder = null;
 var activeDriverOrder = null;
 var knownOrderIds = new Set();
+var declinedOrderIds = new Set();
 var newOrderRingtoneInterval = null;
 var driverMap = null;
 var passengerMap = null;
@@ -427,7 +426,7 @@ var shiftTimerInterval = null;
 var tripStartTime = null;
 var tripTimerInterval = null;
 var tripStartPos = null;
-var lastReroutePos = null;
+var waitTimerInterval = null;
 
 var TARIFF_META = { economy: { name: 'Эконом', desc: 'Быстрая и недорогая поездка' }, comfort: { name: 'Комфорт', desc: 'Просторный автомобиль, мягкий ход' }, business: { name: 'Бизнес', desc: 'Премиум-класс, максимальный комфорт' }, delivery: { name: 'Доставка', desc: 'Курьерская доставка посылок' } };
 var OPTION_META = { child: { name: 'Детское кресло' }, luggage: { name: 'Багаж' }, pet: { name: 'Питомец' }, help: { name: 'Помощь с сумками' } };
@@ -443,8 +442,9 @@ history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>',
 order: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>',
 phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>',
-car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 C12 4 8 8 8 14 L8 22 C8 26 12 28 16 28 C20 28 24 26 24 22 L24 14 C24 8 20 4 16 4 Z"/><rect x="10" y="10" width="12" height="6" rx="2"/><rect x="10" y="20" width="12" height="4" rx="1"/></svg>',
+car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>',
 star: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>',
+crown: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M2 4l3 12h14l3-12-6 4-4-8-4 8-6-4zm3 16h14v2H5v-2z"/></svg>',
 check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
 x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
 warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
@@ -583,15 +583,15 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 
 return map;
 }
 function startGPSTracking() {
+var taxiIconHtml = `<svg width="32" height="32" viewBox="0 0 32 32" style="transform: rotate(${currentHeading}deg); transition: transform 0.5s ease;"><path d="M16 6 C12 6 8 10 8 16 L8 24 C8 28 12 30 16 30 C20 30 24 28 24 24 L24 16 C24 10 20 6 16 6 Z" fill="#FCE000" stroke="#0A0A0A" stroke-width="2"/><rect x="10" y="12" width="12" height="6" fill="#0A0A0A" rx="2"/><rect x="10" y="22" width="12" height="4" fill="#0A0A0A" rx="1"/></svg>`;
+var taxiIcon = L.divIcon({ className: 'custom-taxi-marker', html: taxiIconHtml, iconSize: [32, 32], iconAnchor: [16, 16] });
+
 if (navigator.geolocation) {
+try {
 watchId = navigator.geolocation.watchPosition(function(pos) {
 driverCurrentPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
 if (pos.coords.heading) currentHeading = pos.coords.heading;
-var icon = L.divIcon({
-className: 'custom-taxi-marker',
-html: `<svg width="32" height="32" viewBox="0 0 32 32" style="transform: rotate(${currentHeading}deg); transition: transform 0.5s ease;"><path d="M16 6 C12 6 8 10 8 16 L8 24 C8 28 12 30 16 30 C20 30 24 28 24 24 L24 16 C24 10 20 6 16 6 Z" fill="#FCE000" stroke="#0A0A0A" stroke-width="2"/><rect x="10" y="12" width="12" height="6" fill="#0A0A0A" rx="2"/><rect x="10" y="22" width="12" height="4" fill="#0A0A0A" rx="1"/></svg>`,
-iconSize: [32, 32], iconAnchor: [16, 16]
-});
+var icon = L.divIcon({ className: 'custom-taxi-marker', html: `<svg width="32" height="32" viewBox="0 0 32 32" style="transform: rotate(${currentHeading}deg); transition: transform 0.5s ease;"><path d="M16 6 C12 6 8 10 8 16 L8 24 C8 28 12 30 16 30 C20 30 24 28 24 24 L24 16 C24 10 20 6 16 6 Z" fill="#FCE000" stroke="#0A0A0A" stroke-width="2"/><rect x="10" y="12" width="12" height="6" fill="#0A0A0A" rx="2"/><rect x="10" y="22" width="12" height="4" fill="#0A0A0A" rx="1"/></svg>`, iconSize: [32, 32], iconAnchor: [16, 16] });
 if (!driverMarker) {
 driverMarker = L.marker(driverCurrentPos, { icon: icon, draggable: true }).addTo(driverMap);
 driverMarker.on('dragend', function(e) { driverCurrentPos = e.target.getLatLng(); });
@@ -602,35 +602,26 @@ driverMap.flyTo(driverCurrentPos, 15, { duration: 1.0 });
 var now = Date.now();
 if (now - lastGpsUpdate > 5000 && me && me.is_online) {
 lastGpsUpdate = now;
-sb.from('profiles').update({ driver_lat: driverCurrentPos.lat, driver_lng: driverCurrentPos.lng, driver_heading: currentHeading }).eq('id', me.id).then(function(){}).catch(function(){});
+sb.from('profiles').update({ driver_lat: driverCurrentPos.lat, driver_lng: driverCurrentPos.lng }).eq('id', me.id).then(function(){}).catch(function(){});
 }
 }, function(err) {
-console.warn('GPS error:', err);
+console.warn('GPS error, using fallback Shklov');
 if (!driverMarker) {
-var icon = L.divIcon({ className: 'custom-taxi-marker', html: `<svg width="32" height="32" viewBox="0 0 32 32" style="transform: rotate(${currentHeading}deg); transition: transform 0.5s ease;"><path d="M16 6 C12 6 8 10 8 16 L8 24 C8 28 12 30 16 30 C20 30 24 28 24 24 L24 16 C24 10 20 6 16 6 Z" fill="#FCE000" stroke="#0A0A0A" stroke-width="2"/><rect x="10" y="12" width="12" height="6" fill="#0A0A0A" rx="2"/><rect x="10" y="22" width="12" height="4" fill="#0A0A0A" rx="1"/></svg>`, iconSize: [32, 32], iconAnchor: [16, 16] });
-driverMarker = L.marker(driverCurrentPos, { icon: icon, draggable: true }).addTo(driverMap);
+driverMarker = L.marker([54.2131, 30.2878], { icon: taxiIcon, draggable: true }).addTo(driverMap);
 driverMarker.on('dragend', function(e) { driverCurrentPos = e.target.getLatLng(); });
 }
 }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 });
-
-if (!gpsInterval) {
-gpsInterval = setInterval(function() {
-if (me && me.is_online && driverCurrentPos) {
-sb.from('profiles').update({ driver_lat: driverCurrentPos.lat, driver_lng: driverCurrentPos.lng, driver_heading: currentHeading }).eq('id', me.id).then(function(){}).catch(function(){});
-}
-}, 5000);
-}
-} else {
+} catch (e) {
+console.warn('GPS exception, using fallback Shklov');
 if (!driverMarker) {
-var icon = L.divIcon({ className: 'custom-taxi-marker', html: `<svg width="32" height="32" viewBox="0 0 32 32" style="transform: rotate(${currentHeading}deg); transition: transform 0.5s ease;"><path d="M16 6 C12 6 8 10 8 16 L8 24 C8 28 12 30 16 30 C20 30 24 28 24 24 L24 16 C24 10 20 6 16 6 Z" fill="#FCE000" stroke="#0A0A0A" stroke-width="2"/><rect x="10" y="12" width="12" height="6" fill="#0A0A0A" rx="2"/><rect x="10" y="22" width="12" height="4" fill="#0A0A0A" rx="1"/></svg>`, iconSize: [32, 32], iconAnchor: [16, 16] });
-driverMarker = L.marker(driverCurrentPos, { icon: icon, draggable: true }).addTo(driverMap);
+driverMarker = L.marker([54.2131, 30.2878], { icon: taxiIcon, draggable: true }).addTo(driverMap);
 driverMarker.on('dragend', function(e) { driverCurrentPos = e.target.getLatLng(); });
 }
 }
-if (driverMap) {
-driverMap.on('click', function(e) {
-if (driverMarker) { driverMarker.setLatLng(e.latlng); driverCurrentPos = e.latlng; }
-});
+} else {
+if (!driverMarker) {
+driverMarker = L.marker([54.2131, 30.2878], { icon: taxiIcon, draggable: true }).addTo(driverMap);
+driverMarker.on('dragend', function(e) { driverCurrentPos = e.target.getLatLng(); });
 }
 }
 window.addEventListener('deviceorientation', function(event) {
@@ -642,6 +633,11 @@ driverMarker.setIcon(icon);
 }
 }
 });
+if (driverMap) {
+driverMap.on('click', function(e) {
+if (driverMarker) { driverMarker.setLatLng(e.latlng); driverCurrentPos = e.latlng; }
+});
+}
 }
 function openMapPicker(target) {
 if (!window.L) { toast('Карта не загружена'); return; }
@@ -809,8 +805,11 @@ try { var r = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle()
 if (data) {
 if (isOwnerEmail && data.role !== 'owner') { await sb.from('profiles').update({ role:'owner' }).eq('id', u.id); data.role = 'owner'; }
 me = data;
+if (me.declined_order_ids && Array.isArray(me.declined_order_ids)) {
+me.declined_order_ids.forEach(id => declinedOrderIds.add(id));
+}
 } else {
-var payload = { id: u.id, name: (u.user_metadata && u.user_metadata.name) || 'Пользователь', phone: (u.user_metadata && u.user_metadata.phone) || '', email: u.email, role: isOwnerEmail ? 'owner' : 'passenger' };
+var payload = { id: u.id, name: (u.user_metadata && u.user_metadata.name) || 'Пользователь', phone: (u.user_metadata && u.user_metadata.phone) || '', email: u.email, role: isOwnerEmail ? 'owner' : 'passenger', declined_order_ids: [] };
 try { await sb.from('profiles').upsert(payload, { onConflict:'id', ignoreDuplicates: true }); } catch(e){ console.warn(e); }
 var created = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
 me = created.data || payload;
@@ -822,7 +821,15 @@ if (typeof me.debt_amount !== 'number') me.debt_amount = Number(me.debt_amount |
 async function refreshProfile() {
 try {
 var r = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
-if (r.data) { me = r.data; if (!Array.isArray(me.cars)) me.cars = []; if (typeof me.debt_amount !== 'number') me.debt_amount = Number(me.debt_amount || 0); }
+if (r.data) { 
+me = r.data; 
+if (!Array.isArray(me.cars)) me.cars = []; 
+if (typeof me.debt_amount !== 'number') me.debt_amount = Number(me.debt_amount || 0);
+if (me.declined_order_ids && Array.isArray(me.declined_order_ids)) {
+declinedOrderIds.clear();
+me.declined_order_ids.forEach(id => declinedOrderIds.add(id));
+}
+}
 } catch(e){ console.warn(e); }
 return me;
 }
@@ -910,6 +917,7 @@ await preloadKnownOrders();
 toast('Вы вышли на линию — поиск заказов активен');
 }
 switchTab('work');
+setTimeout(function(){ if(driverMap) driverMap.invalidateSize(true); }, 200);
 } else {
 var newVal = !me.is_online;
 try { await sb.from('profiles').update({ is_online:newVal, shift_start_time: null }).eq('id', me.id); } catch(e){}
@@ -917,13 +925,14 @@ me.is_online = newVal;
 updateLineDot();
 if (!newVal) {
 stopArrivalSound(); stopNewOrderRingtone(); knownOrderIds = new Set();
-if (watchId) navigator.geolocation.clearWatch(watchId);
+if (typeof watchId !== 'undefined' && watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
 if (gpsInterval) { clearInterval(gpsInterval); gpsInterval = null; }
 if (shiftTimerInterval) { clearInterval(shiftTimerInterval); shiftTimerInterval = null; }
 shiftTimerCapsule.classList.add('hidden');
 toast('Вы ушли с линии — смена завершена');
 }
 renderWorkTab();
+setTimeout(function(){ if(driverMap) driverMap.invalidateSize(true); }, 200);
 }
 renderShell();
 }
@@ -1086,6 +1095,7 @@ try { await sb.from('profiles').update({ shift_earnings: 0, shift_orders: 0, shi
 };
 }
 async function renderWorkTab() {
+homeBtn.classList.remove('hidden');
 if (!me.is_online) {
 view.innerHTML = '<div class="taxi-map-wrap"><div id="driverMapWidget"></div>' +
 '<div class="taxi-status-pill"><div class="line-dot" style="background:#666;box-shadow:none;animation:none"></div> Не на линии</div>' +
@@ -1101,7 +1111,7 @@ if (activeDriverOrder) { stopNewOrderRingtone(); return renderActiveDriverOrder(
 
 var pendingRes = await sb.from('orders').select('*').is('driver_id', null).in('status', ['pending','new','searching']).order('created_at', { ascending: true }).limit(1);
 var pendingOrder = (pendingRes.data || [])[0];
-if (pendingOrder && !knownOrderIds.has(pendingOrder.id)) {
+if (pendingOrder && !knownOrderIds.has(pendingOrder.id) && !declinedOrderIds.has(pendingOrder.id)) {
 knownOrderIds.add(pendingOrder.id);
 startNewOrderRingtone();
 return renderIncomingOrder(pendingOrder);
@@ -1121,7 +1131,7 @@ var ordersRes = await sb.from('orders').select('*').is('driver_id', null).in('st
 var orders = ordersRes.data || [];
 if (orders.length > 0) {
 var o = orders[0];
-if (!knownOrderIds.has(o.id)) { knownOrderIds.add(o.id); startNewOrderRingtone(); }
+if (!knownOrderIds.has(o.id) && !declinedOrderIds.has(o.id)) { knownOrderIds.add(o.id); startNewOrderRingtone(); }
 renderIncomingOrder(o);
 } else {
 if (driverMap && driverMap._routeLayer) { driverMap.removeLayer(driverMap._routeLayer); }
@@ -1159,8 +1169,20 @@ setTimeout(() => { if(fill) fill.style.transform = 'scaleX(0)'; }, 50);
 var sliderStartX = 0;
 var isDragging = false;
 var maxDx = container.offsetWidth - handle.offsetWidth - 8;
+var slideTimeout = setTimeout(() => {
+if (document.body.contains(overlay)) {
+declinedOrderIds.add(o.id);
+sb.from('profiles').select('declined_order_ids').eq('id', me.id).maybeSingle().then(res => {
+var arr = res.data && res.data.declined_order_ids ? res.data.declined_order_ids : [];
+if (!arr.includes(o.id)) { arr.push(o.id); sb.from('profiles').update({ declined_order_ids: arr }).eq('id', me.id); }
+});
+overlay.remove();
+renderWorkTab();
+}
+}, 15000);
 
 var onAccept = async function() {
+clearTimeout(slideTimeout);
 try {
 var r = await sb.from('orders').update({ status:'accepted', driver_id: me.id }).eq('id', o.id).is('driver_id', null).in('status', ['pending','new','searching']).select().maybeSingle();
 if (!r.data) { toast('Заказ уже принят другим водителем'); overlay.remove(); renderWorkTab(); return; }
@@ -1197,15 +1219,16 @@ resetSlider();
 }
 });
 
-$('#skipOrder').onclick = function(){ overlay.remove(); if (driverMap && driverMap._routeLayer) { driverMap.removeLayer(driverMap._routeLayer); } renderWorkTab(); };
-
-// Auto hide after 15s if not swiped
-setTimeout(function() {
-if (document.body.contains(overlay)) {
-overlay.remove();
-renderWorkTab();
-}
-}, 15000);
+$('#skipOrder').onclick = function(){ 
+clearTimeout(slideTimeout);
+declinedOrderIds.add(o.id);
+sb.from('profiles').select('declined_order_ids').eq('id', me.id).maybeSingle().then(res => {
+var arr = res.data && res.data.declined_order_ids ? res.data.declined_order_ids : [];
+if (!arr.includes(o.id)) { arr.push(o.id); sb.from('profiles').update({ declined_order_ids: arr }).eq('id', me.id); }
+});
+overlay.remove(); 
+renderWorkTab(); 
+};
 }
 async function renderActiveDriverOrder(o) {
 var passengerName = 'Пассажир'; var passengerPhone = '';
@@ -1218,9 +1241,9 @@ var actions = '';
 if (status === 'accepted' || status === 'on_way') {
 var receiptBlock = '';
 if (o.payment_method === 'card' && o.receipt_url) {
-receiptBlock = '<div class="card" style="margin-bottom:12px"><div class="tiny muted" style="margin-bottom:8px">Чек от пассажира</div><img class="receipt-preview" src="' + esc(o.receipt_url) + '" alt="чек" style="cursor:pointer" onclick="window.open(this.src)"><div class="btn-row" style="margin-top:12px"><button class="btn" style="flex:1;background:#16A34A;color:#fff;border-color:#16A34A" id="rcpOk">Подтвердить оплату</button><button class="btn" style="flex:1;background:#DC2626;color:#fff;border-color:#DC2626" id="rcpNo">Отклонить чек</button></div></div>';
+receiptBlock = '<div class="card" style="margin-bottom:12px"><div class="row between"><div class="tiny muted">Чек от пассажира</div><div class="big-num" style="color:#FCE000">' + byn(price) + '</div></div><img class="receipt-preview" src="' + esc(o.receipt_url) + '" alt="чек" style="cursor:pointer" onclick="window.open(this.src)"><div class="btn-row" style="margin-top:12px"><button class="btn" style="flex:1;background:#16A34A;color:#fff;border-color:#16A34A" id="rcpOk">Подтвердить оплату</button><button class="btn" style="flex:1;background:#DC2626;color:#fff;border-color:#DC2626" id="rcpNo">Отклонить чек</button></div></div>';
 } else if (o.payment_method === 'card' && !o.receipt_url) {
-receiptBlock = '<div class="card muted" style="margin-bottom:12px;text-align:center">Ожидаем загрузку чека от пассажира…</div>';
+receiptBlock = '<div class="card muted" style="margin-bottom:12px;text-align:center"><div class="row between"><div class="tiny muted">Ожидаем чек</div><div class="big-num" style="color:#FCE000">' + byn(price) + '</div></div></div>';
 }
 actions = receiptBlock + 
 '<button class="btn primary" id="drvArrived" style="margin-bottom:12px"><span style="display:inline-flex;align-items:center;gap:12px"><span style="width:42px;height:42px;border-radius:50%;background:#0A0A0A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span> На месте</span></button>' +
@@ -1317,14 +1340,36 @@ if ($('#rcpOk')) $('#rcpOk').onclick = async function(){ try { await sb.from('or
 if ($('#rcpNo')) $('#rcpNo').onclick = async function(){ try { await sb.from('orders').update({ receipt_status:'rejected' }).eq('id', o.id); playErrorSound(); toast('Чек отклонён'); renderWorkTab(); } catch(e){ toast('Ошибка'); } };
 if ($('#waitPaidBtn')) $('#waitPaidBtn').onclick = async function(){
 try {
-var curWait = Number(o.wait_amount || 0) + 0.40;
-await sb.from('orders').update({ wait_amount: curWait }).eq('id', o.id);
-toast('Платное ожидание включено');
-renderWorkTab();
+if (o.wait_start_time) {
+await sb.from('orders').update({ wait_start_time: null }).eq('id', o.id);
+if (waitTimerInterval) { clearInterval(waitTimerInterval); waitTimerInterval = null; }
+$('#waitPaidBtn').textContent = 'Платное ожидание';
+$('#waitPaidBtn').style.background = '#2E1065';
+$('#waitPaidBtn').style.color = '#C4B5FD';
+} else {
+await sb.from('orders').update({ wait_start_time: new Date().toISOString() }).eq('id', o.id);
+$('#waitPaidBtn').textContent = 'Отключить ожидание';
+$('#waitPaidBtn').style.background = '#16A34A';
+$('#waitPaidBtn').style.color = '#fff';
+waitTimerInterval = setInterval(async () => {
+var res = await sb.from('orders').select('wait_start_time, wait_amount').eq('id', o.id).maybeSingle();
+if (res.data && res.data.wait_start_time) {
+var elapsed = (Date.now() - new Date(res.data.wait_start_time).getTime()) / 60000;
+var mins = Math.floor(elapsed);
+var secs = Math.floor((elapsed - mins) * 60);
+$('#waitTimer').textContent = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+var newAmount = (res.data.wait_amount || 0) + (0.40 / 60);
+if (Math.floor(elapsed * 10) % 10 === 0) { 
+await sb.from('orders').update({ wait_amount: newAmount }).eq('id', o.id);
+}
+}
+}, 1000);
+}
 } catch(e){ toast('Ошибка'); }
 };
 }
 async function renderOrderTab() {
+homeBtn.classList.add('hidden');
 try {
 var activeRes = await sb.from('orders').select('*').eq('passenger_id', me.id).in('status', ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','pending_completion']).order('created_at',{ ascending:false }).limit(1).maybeSingle();
 activePassengerOrder = activeRes.data || null;
@@ -1335,10 +1380,10 @@ view.innerHTML = '<div class="card"><div class="row between" style="margin-botto
 Object.keys(TARIFF_META).map(function(k){
 var sel = newOrder.tariff===k; var price = TARIFF_PRICES[k] || 0;
 var icon = '';
-if (k === 'economy') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><path d="M9 10l1-2h4l1 2"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>';
-else if (k === 'comfort') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><path d="M9 10l1-2h4l1 2"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>';
-else if (k === 'business') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><path d="M9 10l1-2h4l1 2"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M2 4l3 12h14l3-12-6 4-4-8-4 8-6-4zm3 16h14v2H5v-2z"/></svg>';
-else icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><path d="M9 10l1-2h4l1 2"/></svg>';
+if (k === 'economy') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>';
+else if (k === 'comfort') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>';
+else if (k === 'business') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M2 4l3 12h14l3-12-6 4-4-8-4 8-6-4zm3 16h14v2H5v-2z"/></svg>';
+else icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>';
 return '<button class="tariff-card' + (sel?' selected':'') + '" data-tariff="' + k + '"><div class="tc-left"><div class="tc-name" style="display:flex;align-items:center">' + icon + TARIFF_META[k].name + '</div><div class="tc-desc">' + TARIFF_META[k].desc + '</div></div><div class="tc-price">' + price + ' BYN</div></button>';
 }).join('') + '</div>' +
 '<div class="card"><label class="lbl">Откуда</label><div class="row"><input class="input grow" id="fromInput" placeholder="Адрес отправления" value="' + esc(newOrder.from_address||'') + '"><button class="gps-btn" id="fromMap" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></button></div>' +
@@ -1471,13 +1516,14 @@ toast('Добавлено в долг'); renderOrderTab();
 };
 if ($('#passengerConfirmDone')) $('#passengerConfirmDone').onclick = async function(){
 try {
-await sb.from('orders').update({ status:'completed' }).eq('id', o.id);
-toast('Спасибо за поездку!');
-showReviewOverlay(o);
+await sb.from('orders').update({ is_completed_by_passenger: true }).eq('id', o.id);
+toast('Ожидание подтверждения водителя');
+renderOrderTab();
 } catch(e){ toast('Ошибка'); }
 };
 }
 async function renderHistoryTab() {
+homeBtn.classList.add('hidden');
 var q = sb.from('orders').select('*').in('status', ['done','completed','cancelled']).order('created_at', { ascending:false }).limit(50);
 if (me.role === 'driver') q = q.eq('driver_id', me.id);
 else if (me.role === 'passenger') q = q.eq('passenger_id', me.id);
@@ -1504,6 +1550,7 @@ view.appendChild(el);
 }
 }
 async function renderProfileTab() {
+homeBtn.classList.add('hidden');
 var activeCar = getActiveCar();
 var cars = Array.isArray(me.cars) ? me.cars : [];
 var debt = Number(me.debt_amount||0);
@@ -1533,6 +1580,7 @@ try {
 if (driverPollInterval) { clearInterval(driverPollInterval); driverPollInterval = null; }
 if (passengerPollInterval) { clearInterval(passengerPollInterval); passengerPollInterval = null; }
 stopNewOrderRingtone();
+if (typeof watchId !== 'undefined' && watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
 await sb.auth.signOut(); session = null; me = null; renderAuth('login');
 } catch(e){ toast('Ошибка'); }
 };
@@ -1602,7 +1650,7 @@ try {
 var res = await sb.from('orders').select('*').is('driver_id', null).in('status', ['pending','new','searching']).order('created_at', { ascending:true });
 var orders = res.data || [];
 var hasNew = false;
-orders.forEach(function(o){ if (!knownOrderIds.has(o.id)) { knownOrderIds.add(o.id); hasNew = true; } });
+orders.forEach(function(o){ if (!knownOrderIds.has(o.id) && !declinedOrderIds.has(o.id)) { knownOrderIds.add(o.id); hasNew = true; } });
 if (hasNew) startNewOrderRingtone();
 if (currentTab === 'work' && !activeDriverOrder) refreshDriverOrders();
 } catch(e){ console.warn('[pollDriverState]', e); }
@@ -1612,8 +1660,8 @@ if (!me) return;
 try {
 var res = await sb.from('orders').select('*').eq('passenger_id', me.id).in('status', ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','pending_completion','done','completed']).order('created_at', { ascending:false }).limit(1).maybeSingle();
 var ord = res.data;
-if (!ord) { passengerLastState = { id:null, status:null, receipt_status:null, receipt_url:null, cash_paid_status:null, passenger_coming:false, wait_paid:false, rating:null, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false }; return; }
-if (passengerLastState.id !== ord.id) { passengerLastState = { id:ord.id, status:ord.status, receipt_status:ord.receipt_status, receipt_url:ord.receipt_url, cash_paid_status:ord.cash_paid_status, passenger_coming:!!ord.passenger_coming, wait_paid:!!ord.wait_paid, rating:ord.rating, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false }; }
+if (!ord) { passengerLastState = { id:null, status:null, receipt_status:null, receipt_url:null, cash_paid_status:null, passenger_coming:false, wait_paid:false, rating:null, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false, is_completed_by_passenger:false }; return; }
+if (passengerLastState.id !== ord.id) { passengerLastState = { id:ord.id, status:ord.status, receipt_status:ord.receipt_status, receipt_url:ord.receipt_url, cash_paid_status:ord.cash_paid_status, passenger_coming:!!ord.passenger_coming, wait_paid:!!ord.wait_paid, rating:ord.rating, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false, is_completed_by_passenger: !!ord.is_completed_by_passenger }; }
 if (ord.receipt_url && ord.receipt_status === 'approved' && passengerLastState.receipt_status !== 'approved') { passengerLastState.receipt_approved_shown = true; playAcceptSound(); toast('Оплата подтверждена'); }
 if (ord.receipt_status === 'rejected' && passengerLastState.receipt_status !== 'rejected') { playErrorSound(); toast('Чек отклонён, загрузите повторно'); }
 if (ord.cash_paid_status === 'confirmed' && !passengerLastState.cash_confirmed_shown) { passengerLastState.cash_confirmed_shown = true; playAcceptSound(); toast('Оплата наличными подтверждена'); }
@@ -1623,7 +1671,7 @@ passengerLastState.status = 'pending_completion';
 renderOrderTab();
 }
 if ((ord.status === 'done' || ord.status === 'completed') && reviewShownFor !== ord.id) { reviewShownFor = ord.id; stopArrivalSound(); showReviewOverlay(ord); }
-passengerLastState.status = ord.status; passengerLastState.receipt_status = ord.receipt_status; passengerLastState.receipt_url = ord.receipt_url; passengerLastState.cash_paid_status = ord.cash_paid_status; passengerLastState.passenger_coming = !!ord.passenger_coming; passengerLastState.wait_paid = !!ord.wait_paid; passengerLastState.rating = ord.rating;
+passengerLastState.status = ord.status; passengerLastState.receipt_status = ord.receipt_status; passengerLastState.receipt_url = ord.receipt_url; passengerLastState.cash_paid_status = ord.cash_paid_status; passengerLastState.passenger_coming = !!ord.passenger_coming; passengerLastState.wait_paid = !!ord.wait_paid; passengerLastState.rating = ord.rating; passengerLastState.is_completed_by_passenger = !!ord.is_completed_by_passenger;
 if (currentTab === 'order') { var hasActive = ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','pending_completion'].indexOf(ord.status) !== -1; if (hasActive) renderOrderTab(); }
 } catch(e){ console.warn('[pollPassengerState]', e); }
 }
