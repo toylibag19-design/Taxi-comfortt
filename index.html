@@ -12,97 +12,98 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Secret Taxi</title>
 <link rel="manifest" href='data:application/manifest+json,{"name":"Secret Taxi","short_name":"Secret Taxi","start_url":"./","display":"standalone","orientation":"portrait","background_color":"%230A0A0A","theme_color":"%230A0A0A","icons":[{"src":"data:image/svg%2Bxml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 fill=%22%230A0A0A%22/><path d=%22M14 50V28a18 18 0 0 1 36 0v22l-6-4.5-6 4.5-6-4.5-6 4.5-6-4.5-6 4.5z%22 fill=%22%23fff%22/></svg>","sizes":"512x512","type":"image/svg+xml"}]}'>
-<script>
-if ('caches' in window) { caches.keys().then(names => { names.forEach(name => caches.delete(name)); }); }
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{margin:0;padding:0;background:#0A0A0A;height:auto !important;min-height:100dvh;overflow-y:auto !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;scroll-behavior:smooth;overscroll-behavior-y:contain}
-body{margin:0;padding:0;background:#0A0A0A;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased;width:100%;max-width:100vw;overflow-x:hidden;overflow-y:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;overscroll-behavior-y:contain;padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px)) !important}
+html{margin:0;padding:0;background:#0A0A0A;height:auto !important;min-height:100vh;overflow-y:auto !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;scroll-behavior:smooth;overscroll-behavior-y:contain}
+body{margin:0;padding:0;background:#0A0A0A;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;width:100%;max-width:100vw;overflow-x:hidden;overflow-y:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;overscroll-behavior-y:contain;padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .hidden{display:none !important}
 .muted{color:rgba(255,255,255,.55)}
 .tiny{font-size:12px}
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
-#app-shell{width:100%;padding:0 12px;max-width:100%;overflow:visible;pointer-events:none}
-#app-shell > *{pointer-events:auto}
-main,#view{overflow:visible;padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px)) !important}
+#app-shell{width:100%;padding:0 12px;max-width:100%;overflow:visible}
+main,#view{overflow:visible;padding-bottom:120px}
 @media (min-width:700px){#app-shell{padding:0 20px}}
 @media (min-width:1400px){#app-shell{max-width:1400px;margin:0 auto}}
 main{padding:0;width:100%}
-header{display:flex;align-items:center;gap:10px;padding:calc(16px + env(safe-area-inset-top)) 0 12px;position:sticky;top:0;z-index:1002;background:#0A0A0A;border-bottom:1px solid rgba(255,255,255,0.08)}
+header{display:flex;align-items:center;gap:10px;padding:calc(16px + env(safe-area-inset-top)) 0 12px;position:sticky;top:0;z-index:40;background:linear-gradient(#0A0A0A 70%,rgba(10,10,10,0))}
 header h1{font-size:20px}
 header .sub{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.08em;text-transform:uppercase}
 header .brand-block{flex:1;min-width:0}
 .role-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.8);flex:0 0 auto}
-.role-badge.driver{border-color:rgba(252,224,0,.5);color:#FCE000;background:rgba(252,224,0,.08)}
+.role-badge.driver{border-color:rgba(90,255,160,.5);color:#6dffb0;background:rgba(90,255,160,.08)}
 .role-badge.owner{background:#fff;color:#0A0A0A;border-color:#fff}
 .line-dot{width:10px;height:10px;border-radius:50%;background:#5fff95;box-shadow:0 0 10px #5fff95;animation:pulse-dot 1.5s ease-in-out infinite;flex:0 0 auto}
 @keyframes pulse-dot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.75}}
 .ghost{width:36px;height:36px;display:block;filter:drop-shadow(0 0 10px rgba(255,255,255,.25));animation:float 3s ease-in-out infinite;flex:0 0 auto}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 #bannerBar{margin:0 0 4px}
-.card{background:#161618;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:12px}
+#bannerBar .bn{position:relative;min-height:92px;border-radius:0 0 18px 18px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:16px 18px;background-size:cover;background-position:center;border-bottom:1px solid rgba(255,255,255,.25)}
+#bannerBar .bn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.45))}
+#bannerBar .bn > *{position:relative;z-index:1}
+#bannerBar .bn .t{font-size:15px;font-weight:700}
+#bannerBar .bn .p{font-size:12px;color:rgba(255,255,255,.7)}
+.card{background:#121212;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:16px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:12px}
 .row.between{justify-content:space-between}
 .col{display:flex;flex-direction:column;gap:10px}
 .grow{flex:1;min-width:0}
 .lbl{display:block;font-size:12px;color:rgba(255,255,255,.55);margin:12px 0 6px;font-weight:600}
-.input,textarea.input,select.input{width:100%;padding:14px 16px;border-radius:14px;background:#0E0E0E;border:1px solid rgba(255,255,255,.15);color:#fff;font-size:15px;outline:none;font-family:inherit;transition:border-color .2s ease,background .2s ease;-webkit-appearance:none;appearance:none}
-.input:focus{border-color:rgba(255,255,255,.4);background:#141414}
+.input,textarea.input,select.input{width:100%;padding:14px 16px;border-radius:14px;background:#0E0E0E;border:1px solid rgba(255,255,255,.25);color:#fff;font-size:15px;outline:none;font-family:inherit;transition:border-color .2s ease,background .2s ease;-webkit-appearance:none;appearance:none}
+.input:focus{border-color:rgba(255,255,255,.7);background:#141414}
 .input::placeholder{color:rgba(255,255,255,.3)}
 textarea.input{resize:vertical;min-height:76px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border-radius:14px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.15);font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .14s ease,background .2s ease,border-color .2s ease,opacity .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border-radius:14px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25);font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .14s ease,background .2s ease,border-color .2s ease,opacity .2s}
 .btn:active{transform:scale(.975);background:rgba(255,255,255,.07)}
-.btn.primary{background:#FCE000;color:#0A0A0A;border-color:#FCE000;font-weight:700;font-size:17px;height:58px;border-radius:18px}
-.btn.primary:active{background:#e6cc00}
-.btn.purple{background:#7C3AED;color:#fff;border-color:#7C3AED;font-weight:700;height:58px;border-radius:18px;box-shadow:0 0 16px rgba(124,58,237,0.45)}
-.btn.purple:active{background:#6d28d9}
-.btn.secondary{background:#262629;color:#fff;border-color:rgba(255,255,255,.1);height:46px;border-radius:14px}
-.btn.secondary:active{background:#333336}
-.btn.danger-cancel{background:#2A1517;color:#F87171;border-color:rgba(248,113,113,0.2);height:46px;border-radius:14px}
-.btn.danger-cancel:active{background:#3a1d20}
-.btn.sm{padding:10px 14px;font-size:13px;border-radius:12px;width:auto;height:auto}
+.btn.primary{background:#fff;color:#0A0A0A;border-color:#fff}
+.btn.primary:active{background:#e6e6e6}
+.btn.danger{border-color:rgba(255,90,90,.45);color:#ff8080}
+.btn.danger:active{background:rgba(255,90,90,.1)}
+.btn.ok{border-color:rgba(90,255,160,.45);color:#6dffb0;background:rgba(90,255,160,.08)}
+.btn.fire{background:#ff3b30;color:#fff;border-color:#ff3b30}
+.btn.sm{padding:10px 14px;font-size:13px;border-radius:12px;width:auto}
 .btn:disabled{opacity:.55;pointer-events:none;cursor:not-allowed}
 .btn-row{display:flex;gap:8px}
 .switch{position:relative;display:inline-block;width:52px;height:30px;flex:0 0 auto}
 .switch input{position:absolute;opacity:0;width:0;height:0}
-.switch .sl{position:absolute;inset:0;border-radius:999px;cursor:pointer;background:#262629;border:1px solid rgba(255,255,255,.15);transition:.25s}
+.switch .sl{position:absolute;inset:0;border-radius:999px;cursor:pointer;background:#1a1a1a;border:1px solid rgba(255,255,255,.25);transition:.25s}
 .switch .sl:before{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.25s ease}
-.switch input:checked + .sl{background:#7C3AED;border-color:#7C3AED;box-shadow:0 0 16px rgba(124,58,237,0.45)}
-.switch input:checked + .sl:before{transform:translateX(22px);background:#fff}
-.seg{display:flex;gap:6px;background:#0E0E0E;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:5px}
+.switch input:checked + .sl{background:#fff;border-color:#fff}
+.switch input:checked + .sl:before{transform:translateX(22px);background:#0A0A0A}
+.seg{display:flex;gap:6px;background:#0E0E0E;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:5px}
 .seg button{flex:1;padding:10px;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.5);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:.2s}
-.seg button.on{background:#7C3AED;color:#fff}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:1003;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(10,10,10,.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.12);min-height:74px;pointer-events:auto}
+.seg button.on{background:#fff;color:#0A0A0A}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(10,10,10,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.12);min-height:64px}
 #nav button{flex:1;min-width:0;max-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:none;border:0;color:rgba(255,255,255,.42);font-size:10.5px;font-weight:600;font-family:inherit;padding:6px 2px;border-radius:12px;cursor:pointer;transition:.2s}
 #nav button .ic{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
 #nav button .ic svg{width:100%;height:100%;display:block}
 #nav button .lbl{font-size:10.5px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#nav button.active{color:#7C3AED}
-#nav button.center{flex:0 0 auto;width:60px;height:60px;min-width:60px;max-width:60px;border-radius:50%;background:#262629;border:2px solid rgba(255,255,255,.15);transform:translateY(-14px);display:flex;align-items:center;justify-content:center;padding:0;animation:work-pulse 2.2s ease-in-out infinite;color:#fff}
+#nav button.active{color:#fff}
+#nav button.center{flex:0 0 auto;width:60px;height:60px;min-width:60px;max-width:60px;border-radius:50%;background:#2A2A2A;border:2px solid rgba(255,255,255,.22);transform:translateY(-14px);display:flex;align-items:center;justify-content:center;padding:0;animation:work-pulse 2.2s ease-in-out infinite;color:#fff}
 #nav button.center .ic{width:26px;height:26px}
 #nav button.center .lbl{display:none}
 #nav button.center.active{background:#fff;color:#0A0A0A;border-color:#fff}
-#nav button.center.online{background:#FCE000;color:#0A0A0A;border-color:#FCE000;animation:work-pulse-strong 1.4s ease-in-out infinite}
-@keyframes work-pulse{0%,100%{box-shadow:0 0 0 0 rgba(252,224,0,.35),0 0 14px rgba(252,224,0,.15)}50%{box-shadow:0 0 0 8px rgba(252,224,0,0),0 0 24px rgba(252,224,0,.35)}}
-@keyframes work-pulse-strong{0%,100%{box-shadow:0 0 0 0 rgba(252,224,0,.55),0 0 18px rgba(252,224,0,.3)}50%{box-shadow:0 0 0 12px rgba(252,224,0,0),0 0 32px rgba(252,224,0,.5)}}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8)}
+#nav button.center.online{background:#5fff95;color:#0A0A0A;border-color:#5fff95;animation:work-pulse-strong 1.4s ease-in-out infinite}
+@keyframes work-pulse{0%,100%{box-shadow:0 0 0 0 rgba(90,255,160,.55),0 0 14px rgba(90,255,160,.25)}50%{box-shadow:0 0 0 8px rgba(90,255,160,0),0 0 24px rgba(90,255,160,.45)}}
+@keyframes work-pulse-strong{0%,100%{box-shadow:0 0 0 0 rgba(90,255,160,.75),0 0 18px rgba(90,255,160,.5)}50%{box-shadow:0 0 0 12px rgba(90,255,160,0),0 0 32px rgba(90,255,160,.7)}}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.8)}
 .badge.on{background:#fff;color:#0A0A0A;border-color:#fff}
+.badge.warn{border-color:rgba(255,190,80,.5);color:#ffc85c}
+.badge.err{border-color:rgba(255,90,90,.5);color:#ff8080}
 .badge.ok{border-color:rgba(90,255,160,.45);color:#6dffb0;background:rgba(90,255,160,.1)}
-.badge.tariff{background:rgba(252,224,0,.1);border-color:rgba(252,224,0,.3);color:#FCE000}
-.list-card{display:flex;align-items:center;gap:12px;background:#161618;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer;transition:.2s}
+.list-card{display:flex;align-items:center;gap:12px;background:#121212;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer;transition:.2s}
 .list-card:active{background:rgba(255,255,255,.05)}
-.avatar{width:44px;height:44px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-weight:700;font-size:16px;overflow:hidden}
+.avatar{width:44px;height:44px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);font-weight:700;font-size:16px;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#fff;color:#0A0A0A;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;z-index:1400;opacity:0;transition:.3s;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:auto}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#fff;color:#0A0A0A;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;z-index:1400;opacity:0;transition:.3s;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:400;display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:fade .2s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain;pointer-events:auto}
+.toast.gold{background:#FFD700;color:#0A0A0A}
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:400;display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:fade .2s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .modal{width:100%;max-width:520px;margin:auto;animation:up .25s ease;max-height:90vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain}
-.modal.full{max-width:100%;height:100%;max-height:100vh;border-radius:0;padding:0;display:flex;flex-direction:column;background:#0A0A0A}
+.modal.full{max-width:100%;height:100%;max-height:100vh;border-radius:0;padding:0;display:flex;flex-direction:column}
 @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
 .center-pad{display:flex;justify-content:center;padding:60px 0}
 .spinner{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:#fff;animation:spin .8s linear infinite}
@@ -112,14 +113,14 @@ textarea.input{resize:vertical;min-height:76px}
 .kv:last-child{border-bottom:0}
 .kv .k{font-size:13px;color:rgba(255,255,255,.55)}
 .kv .v{font-size:14px;font-weight:600;text-align:right;margin-left:12px}
-.divider{height:1px;background:rgba(255,255,255,.08);margin:14px 0}
+.divider{height:1px;background:rgba(255,255,255,.1);margin:14px 0}
 .auth-wrap{max-width:440px;margin:0 auto;padding:20px 16px 40px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin:30px 0 26px}
 .brand h1{font-size:26px}
 .err{color:#ff8080;font-size:13px;margin-top:12px;text-align:center}
 .panel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
 @media (min-width:700px){.panel-grid{grid-template-columns:repeat(3,1fr)}}
-.panel-square{aspect-ratio:1/1;background:#161618;border:1px solid rgba(255,255,255,.08);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;cursor:pointer;transition:.2s;text-align:center;font-family:inherit;color:#fff}
+.panel-square{aspect-ratio:1/1;background:#121212;border:1px solid rgba(255,255,255,.25);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;cursor:pointer;transition:.2s;text-align:center;font-family:inherit;color:#fff}
 .panel-square:active{transform:scale(.97);background:rgba(255,255,255,.05)}
 .panel-square .ps-icon{width:48px;height:48px;color:#fff;display:flex;align-items:center;justify-content:center}
 .panel-square .ps-icon svg{width:100%;height:100%;display:block}
@@ -127,155 +128,159 @@ textarea.input{resize:vertical;min-height:76px}
 .sub-panel-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .sub-panel-title{font-size:18px;font-weight:700;flex:1;min-width:0}
 .order-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.order-tile{background:#161618;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;cursor:pointer;transition:.18s;display:flex;flex-direction:column;gap:6px;font-family:inherit;color:#fff;text-align:left;min-height:120px}
+.order-tile{background:#121212;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px;cursor:pointer;transition:.18s;display:flex;flex-direction:column;gap:6px;font-family:inherit;color:#fff;text-align:left;min-height:120px}
 .order-tile:active{transform:scale(.97);background:rgba(255,255,255,.05)}
-.order-tile .ot-price{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#FCE000}
+.order-tile .ot-price{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .order-tile .ot-route{font-size:11.5px;color:rgba(255,255,255,.65);line-height:1.35;word-break:break-word}
 .order-tile .ot-meta{font-size:10.5px;color:rgba(255,255,255,.45);margin-top:auto}
-.tariff-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid rgba(255,255,255,.15);background:#161618;border-radius:14px;margin-bottom:8px;width:100%;color:#fff;font-family:inherit;cursor:pointer;transition:.2s;text-align:left}
-.tariff-card.selected{background:#7C3AED;color:#fff;border-color:#7C3AED;box-shadow:0 0 16px rgba(124,58,237,0.45)}
+.tariff-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid rgba(255,255,255,.25);background:#121212;border-radius:14px;margin-bottom:8px;width:100%;color:#fff;font-family:inherit;cursor:pointer;transition:.2s;text-align:left}
+.tariff-card.selected{background:#fff;color:#0A0A0A;border-color:#fff}
 .tariff-card .tc-left{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .tariff-card .tc-name{font-size:15px;font-weight:700}
-.tariff-card .tc-desc{font-size:11.5px;opacity:.75;line-height:1.3}
-.tariff-card .tc-price{font-size:20px;font-weight:800;letter-spacing:-.02em;flex:0 0 auto;white-space:nowrap;color:#FCE000}
-.tariff-card.selected .tc-price{color:#fff}
+.tariff-card .tc-desc{font-size:11.5px;opacity:.65;line-height:1.3}
+.tariff-card .tc-price{font-size:20px;font-weight:800;letter-spacing:-.02em;flex:0 0 auto;white-space:nowrap;color:#FFD700}
+.tariff-card.selected .tc-price{color:#0A0A0A}
+.ac-wrap{position:relative}
+.ac-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;background:#161616;border:1px solid rgba(255,255,255,.25);border-radius:12px;max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.ac-item{padding:12px 14px;font-size:13.5px;line-height:1.35;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
+.ac-item:last-child{border-bottom:0}
+.ac-item:active,.ac-item:hover{background:rgba(255,255,255,.07)}
+.ac-empty{padding:12px 14px;font-size:12px;color:rgba(255,255,255,.45)}
 .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:rgba(255,255,255,.8);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.chip{padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:rgba(255,255,255,.8);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
 .chip:active{background:rgba(255,255,255,.1)}
-.receipt-preview{width:100%;max-height:260px;object-fit:contain;border-radius:12px;border:1px solid rgba(255,255,255,.15);margin-top:10px;background:#000}
-.pay-card{border:1px solid #FCE000;border-radius:16px;padding:16px;background:linear-gradient(135deg,rgba(252,224,0,.10),rgba(252,224,0,.02))}
-.pay-card .pc-num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.04em;color:#FCE000;word-break:break-all}
+.receipt-preview{width:100%;max-height:260px;object-fit:contain;border-radius:12px;border:1px solid rgba(255,255,255,.2);margin-top:10px;background:#000}
+.pay-card{border:1px solid #FFD700;border-radius:16px;padding:16px;background:linear-gradient(135deg,rgba(255,215,0,.10),rgba(255,215,0,.02))}
+.pay-card .pc-num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.04em;color:#FFD700;word-break:break-all}
 .pay-card .pc-bank{font-size:13px;color:rgba(255,255,255,.75);margin-top:4px}
-.file-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#fff;font-size:14px;font-weight:600;cursor:pointer;position:relative;overflow:hidden;margin-top:10px}
+.file-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.35);background:rgba(255,255,255,.04);color:#fff;font-size:14px;font-weight:600;cursor:pointer;position:relative;overflow:hidden;margin-top:10px}
 .file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.total-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;margin-bottom:110px;padding:14px 16px;background:rgba(22,22,24,.95);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:16px}
-.total-bar .tb-sum{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#FCE000}
+.total-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;margin-bottom:110px;padding:14px 16px;background:rgba(15,15,15,.95);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25);border-radius:16px}
+.total-bar .tb-sum{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .total-bar .tb-label{font-size:11px;color:rgba(255,255,255,.5);margin-bottom:2px}
 .total-bar .tb-btn{width:auto;padding:12px 22px}
+.period-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;margin-bottom:14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.period-tabs::-webkit-scrollbar{display:none}
+.period-tabs button{flex-shrink:0;padding:8px 14px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.55);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.2s;font-family:inherit}
+.period-tabs button.active{background:#fff;color:#0A0A0A;border-color:#fff}
 .summary-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
 .summary-row:last-child{border-bottom:0;padding-bottom:0}
 .summary-row .sr-label{color:rgba(255,255,255,.6)}
 .summary-row .sr-value{font-weight:700;font-size:16px}
 .garage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
-.garage-slot{aspect-ratio:1/1;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:#0E0E0E;padding:12px;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;font-family:inherit;color:#fff;text-align:left;transition:.2s}
+.garage-slot{aspect-ratio:1/1;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:#0E0E0E;padding:12px;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;font-family:inherit;color:#fff;text-align:left;transition:.2s}
 .garage-slot.empty{border-style:dashed;align-items:center;justify-content:center;color:rgba(255,255,255,.45);gap:8px}
 .garage-slot.empty .gs-plus{font-size:32px;font-weight:300;line-height:1}
 .garage-slot.empty .gs-label{font-size:11px;font-weight:600;text-align:center}
-.garage-slot.active{border-color:#FCE000;box-shadow:0 0 0 2px rgba(252,224,0,.3),0 0 20px rgba(252,224,0,.15);background:rgba(252,224,0,.04)}
+.garage-slot.active{border-color:#5fff95;box-shadow:0 0 0 2px rgba(90,255,160,.3),0 0 20px rgba(90,255,160,.15);background:rgba(90,255,160,.04)}
 .garage-slot .gs-brand{font-size:13px;font-weight:700;line-height:1.2;word-break:break-word;padding-right:28px}
 .garage-slot .gs-color{font-size:11px;color:rgba(255,255,255,.6);margin-top:4px}
-.garage-slot .gs-plate{font-size:11px;font-family:ui-monospace,monospace;color:#FCE000;margin-top:4px}
-.garage-slot .gs-active-badge{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:6px;background:#FCE000;color:#0A0A0A;font-size:9px;font-weight:800;letter-spacing:.03em}
-.earnings-card{background:linear-gradient(135deg,#1a1a1c,#161618);border-color:rgba(252,224,0,.25);box-shadow:0 0 30px rgba(252,224,0,.04)}
-.earnings-card .earn-value{font-size:clamp(24px,6vw,40px);margin-top:4px;color:#FCE000;letter-spacing:-.03em;font-weight:800}
-.debt-banner{background:rgba(255,59,48,.08);border:1px solid rgba(255,59,48,.45);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.garage-slot .gs-plate{font-size:11px;font-family:ui-monospace,monospace;color:#FFD700;margin-top:4px}
+.garage-slot .gs-actions{position:absolute;top:6px;right:6px;display:flex;gap:3px}
+.garage-slot .gs-btn{width:24px;height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.garage-slot .gs-active-badge{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:6px;background:#5fff95;color:#0A0A0A;font-size:9px;font-weight:800;letter-spacing:.03em}
+.fuel-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.fuel-input{flex:1;min-width:0;padding:12px;border-radius:12px;background:#0E0E0E;border:1px solid rgba(255,255,255,.25);color:#fff;font-size:14px;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+.fuel-input:focus{border-color:rgba(255,255,255,.7);background:#141414}
+.fuel-type-wrap{position:relative;width:48px;height:48px;flex:0 0 48px}
+.fuel-type-btn{width:100%;height:100%;display:inline-flex;align-items:center;justify-content:center;background:#FF6B00;border:1px solid #FF6B00;border-radius:10px;cursor:pointer;padding:0;pointer-events:none}
+.fuel-type-btn svg{width:22px;height:22px;display:block}
+.fuel-type-select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:16px;-webkit-appearance:none;appearance:none}
+.fuel-type-label{font-size:12px;color:#FF6B00;margin-top:8px;text-align:center;font-weight:700}
+.fuel-calc{margin-top:12px;padding:12px 14px;background:#161616;border:1px solid rgba(255,255,255,.15);border-radius:12px}
+.fc-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px}
+.fc-row span{color:rgba(255,255,255,.6)}
+.fc-row b{font-size:15px;font-weight:700}
+.earnings-card{background:linear-gradient(135deg,#141414,#0F0F0F);border-color:rgba(255,215,0,.35);box-shadow:0 0 30px rgba(255,215,0,.06)}
+.earnings-card .earn-value{font-size:clamp(24px,6vw,40px);margin-top:4px;color:#FFD700;letter-spacing:-.03em;font-weight:800}
+.pie-wrap{display:flex;gap:14px;justify-content:center;padding:8px 0 4px;flex-wrap:wrap}
+.pie-block{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:100px}
+.pie-block .pie-val{font-size:13px;font-weight:700}
+.pie-block .pie-lbl{font-size:11px;color:rgba(255,255,255,.6)}
+.debt-banner{background:rgba(255,59,48,.08);border:1px solid rgba(255,59,48,.55);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 .debt-banner .db-icon{width:24px;height:24px;flex:0 0 auto;color:#ff8080}
 .debt-banner .db-text{flex:1;min-width:0}
 .debt-banner .db-title{font-size:13px;font-weight:700;color:#ff8080}
 .debt-banner .db-sub{font-size:11.5px;opacity:.8;margin-top:2px;color:rgba(255,255,255,.7)}
-.fullscreen-overlay{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;animation:fade .3s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;pointer-events:auto}
-.fullscreen-overlay .fo-icon{width:80px;height:80px;line-height:1;animation:bounce-emoji .8s ease-in-out infinite alternate;color:#FCE000;display:flex;align-items:center;justify-content:center}
+.fullscreen-overlay{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;animation:fade .3s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.fullscreen-overlay .fo-icon{width:80px;height:80px;line-height:1;animation:bounce-emoji .8s ease-in-out infinite alternate;color:#FFD700;display:flex;align-items:center;justify-content:center}
 .fullscreen-overlay .fo-icon svg{width:100%;height:100%;display:block}
 @keyframes bounce-emoji{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.05)}}
 .fullscreen-overlay .fo-title{font-size:34px;font-weight:800;line-height:1.1;animation:glow 1s ease-in-out infinite alternate}
-@keyframes glow{from{text-shadow:0 0 15px rgba(252,224,0,.3)}to{text-shadow:0 0 35px rgba(252,224,0,.7)}}
+@keyframes glow{from{text-shadow:0 0 15px rgba(255,215,0,.4)}to{text-shadow:0 0 35px rgba(255,215,0,.9)}}
 .fullscreen-overlay .fo-sub{font-size:16px;color:rgba(255,255,255,.9);max-width:340px;line-height:1.4}
-.fullscreen-overlay .fo-btn{padding:18px 36px;border-radius:16px;color:#0A0A0A;border:0;font-size:19px;font-weight:800;cursor:pointer;font-family:inherit;background:#FCE000}
+.fullscreen-overlay .fo-phone{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:14px;background:rgba(90,255,160,.1);border:1px solid rgba(90,255,160,.4);color:#6dffb0;font-size:16px;font-weight:700;text-decoration:none;margin-top:6px}
+.fullscreen-overlay .fo-btn{padding:18px 36px;border-radius:16px;color:#0A0A0A;border:0;font-size:19px;font-weight:800;cursor:pointer;font-family:inherit}
 .fullscreen-overlay .fo-btn:active{transform:scale(.96)}
-.arrival-popup{background:rgba(10,10,10,.98);border:1px solid rgba(252,224,0,.3);box-sizing:border-box}
-.arrival-popup .fo-title{color:#FCE000}
-.cancelled-popup{background:rgba(10,10,10,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);box-sizing:border-box}
+.arrival-popup{background:rgba(0,0,0,.96);border:4px solid #FFD700;box-sizing:border-box}
+.arrival-popup .fo-title{color:#FFD700}
+.arrival-popup .fo-btn{background:#FFD700;box-shadow:0 6px 20px rgba(255,215,0,.4)}
+.wait-payment-popup{background:rgba(0,0,0,.97);border:4px solid #FF6B00;box-sizing:border-box}
+.wait-payment-popup .fo-title{color:#FF6B00}
+.wait-payment-popup .fo-btn{background:#5fff95;box-shadow:0 6px 20px rgba(90,255,160,.4)}
+.wait-payment-popup .fo-debt{background:transparent;border:2px solid rgba(255,90,90,.55);color:#ff8080;padding:16px 32px;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:6px}
 .star-rating{display:flex;gap:6px;justify-content:center;margin:6px 0}
 .star-rating button{background:none;border:0;font-size:44px;line-height:1;color:rgba(255,255,255,.22);cursor:pointer;padding:0;transition:transform .12s,color .15s}
-.star-rating button.on{color:#FCE000;text-shadow:0 0 12px rgba(252,224,0,.5)}
-.review-popup{background:rgba(10,10,10,.98);border:1px solid rgba(252,224,0,.3);box-sizing:border-box}
-.review-popup .fo-title{color:#FCE000;font-size:26px}
-.review-popup textarea{width:100%;max-width:340px;padding:12px 14px;border-radius:12px;background:#1a1a1c;border:1px solid rgba(255,255,255,.15);color:#fff;font-family:inherit;font-size:14px;min-height:80px;resize:none;outline:none}
-.review-popup .fo-btn{background:#FCE000;color:#0A0A0A;padding:16px 40px;border-radius:16px;border:0;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
-.gps-btn{width:46px;height:46px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#0E0E0E;cursor:pointer;color:#fff;padding:0}
+.star-rating button.on{color:#FFD700;text-shadow:0 0 12px rgba(255,215,0,.65)}
+.review-popup{background:rgba(0,0,0,.97);border:4px solid #FFD700;box-sizing:border-box}
+.review-popup .fo-title{color:#FFD700;font-size:26px}
+.review-popup textarea{width:100%;max-width:340px;padding:12px 14px;border-radius:12px;background:#1a1a1a;border:1px solid rgba(255,255,255,.2);color:#fff;font-family:inherit;font-size:14px;min-height:80px;resize:none;outline:none}
+.review-popup .fo-btn{background:#FFD700;color:#0A0A0A;padding:16px 40px;border-radius:16px;border:0;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 20px rgba(255,215,0,.4)}
+.gps-btn{width:46px;height:46px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:#0E0E0E;cursor:pointer;color:#fff;padding:0}
 .gps-btn:active{transform:scale(.94);background:rgba(255,255,255,.08)}
 .gps-btn svg{width:22px;height:22px}
+#mapPicker, #driverMapWidget{flex:1;min-height:0;background:#0A0A0A}
+.leaflet-container{background:#0A0A0A !important;font-family:inherit}
+.leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(94%) contrast(98%); }
+.leaflet-control-attribution, .leaflet-bottom.leaflet-right { display: none !important; }
+.map-search-bar{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;z-index:1000;display:flex;gap:6px;background:rgba(18,18,18,.96);padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.map-search-bar input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;background:#0E0E0E;border:1px solid rgba(255,255,255,.2);color:#fff;font-family:inherit;font-size:14px;outline:none}
+.map-search-bar button{padding:10px 14px;border-radius:10px;background:#fff;color:#0A0A0A;border:0;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;white-space:nowrap}
+.map-confirm-bar{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:1000;display:flex;gap:8px}
+.map-confirm-bar button{flex:1;padding:14px;border-radius:14px;border:0;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.map-confirm-bar .mc-cancel{background:rgba(18,18,18,.96);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.map-confirm-bar .mc-ok{background:#5fff95;color:#0A0A0A}
+.store-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.store-card{aspect-ratio:1/1;background:#121212;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:.2s;font-family:inherit;color:#fff;text-align:left}
+.store-card:active{transform:scale(.97);background:rgba(255,255,255,.05)}
+.store-card .sc-icon{width:42px;height:42px;color:#FFD700}
+.store-card .sc-icon svg{width:100%;height:100%}
+.store-card .sc-name{font-size:14px;font-weight:700;margin-top:8px}
+.store-card .sc-count{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.cart-list{margin-top:10px}
+.cart-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}
+.cart-item:last-child{border-bottom:0}
+.cart-item .ci-name{flex:1;min-width:0}
+.cart-item .ci-price{font-weight:700;color:#FFD700;flex:0 0 auto}
+.cart-item .ci-rm{width:26px;height:26px;border-radius:8px;background:rgba(255,90,90,.15);border:1px solid rgba(255,90,90,.4);color:#ff8080;cursor:pointer;padding:0;font-size:14px;font-family:inherit}
+.prod-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.prod-row:last-child{border-bottom:0}
+.prod-row .pr-name{flex:1;min-width:0;font-size:14px}
+.prod-row .pr-price{font-weight:700;color:#FFD700;font-size:14px}
+.prod-row .pr-add{width:36px;height:36px;border-radius:10px;background:#fff;color:#0A0A0A;border:0;font-size:22px;cursor:pointer;font-family:inherit;font-weight:700;padding:0}
+.opt-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.opt-toggle-row:last-child{border-bottom:0}
+.opt-toggle-row .otr-label{font-size:14px;font-weight:500;flex:1;min-width:0}
+.opt-toggle-row .otr-price{font-size:12px;color:rgba(255,255,255,.5);margin-left:6px}
 
-#driverMapWidget, #passengerMapWidget, #ownerMapWidget {
-    width: 100%; height: 100%; min-height: 360px; background: #0A0A0A;
-}
-.leaflet-container {
-    background: #0A0A0A !important; font-family: inherit; width: 100% !important; height: 100% !important;
-}
-.leaflet-tile-pane {
-    filter: invert(100%) hue-rotate(180deg) brightness(94%) contrast(98%);
-}
-.leaflet-control-attribution, .leaflet-bottom.leaflet-right {
-    display: none !important; opacity: 0 !important; pointer-events: none !important;
-}
-.taxi-map-wrap {
-    position: fixed; inset: 0; z-index: 1; background: transparent !important; padding-top: 0;
-    pointer-events: none !important;
-}
-.taxi-map-wrap > * {
-    pointer-events: auto !important;
-}
-#driverMapWidget {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; display: block !important; width: 100%; height: 100%;
-}
-.taxi-status-pill {
-    position: fixed; top: calc(env(safe-area-inset-top, 12px) + 12px); left: 50%; transform: translateX(-50%);
-    z-index: 50; background: rgba(22,22,24,.92); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.15);
-    padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff;
-    display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.5);
-}
-.trip-stats-capsule {
-    position: fixed; top: calc(env(safe-area-inset-top, 12px) + 58px); left: 50%; transform: translateX(-50%);
-    z-index: 50; background: rgba(22,22,24,.92); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.15);
-    padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff;
-    display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.5);
-}
-.taxi-bottom-sheet {
-    position: fixed; bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; left: 0; right: 0; z-index: 40;
-    background: #161618; border-top: 1px solid rgba(255,255,255,0.08); border-radius: 24px 24px 0 0;
-    padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 32px rgba(0,0,0,0.75);
-    max-height: calc(100dvh - 150px); overflow-y: auto;
-}
-.taxi-order-overlay {
-    position: fixed; bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; left: 12px; right: 12px; z-index: 40;
-    background: #161618; border: 1px solid rgba(255,255,255,0.08); border-radius: 24px 24px 0 0;
-    padding: 20px 16px; box-shadow: 0 -8px 32px rgba(0,0,0,0.75); animation: up .3s ease;
-}
-.taxi-skip-btn {
-    position: absolute; top: 12px; right: 12px; background: #161618; border: 1px solid rgba(255,255,255,0.15);
-    color: #fff; border-radius: 20px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.route-info-badge {
-    display: inline-flex; align-items: center; gap: 6px; background: rgba(90,255,160,.1);
-    border: 1px solid rgba(90,255,160,.3); color: #6dffb0; padding: 6px 10px; border-radius: 8px;
-    font-size: 12px; font-weight: 700; margin-bottom: 12px;
-}
-.leaflet-control-zoom { border: none !important; }
-.leaflet-control-zoom a { background: #161618 !important; color: #fff !important; border: 1px solid rgba(255,255,255,.15) !important; }
-.leaflet-control-zoom a:hover { background: #262629 !important; }
-
-.map-picker-modal {
-    z-index: 99999 !important; position: fixed; inset: 0; background: #0A0A0A; display: flex; flex-direction: column;
-}
-.map-close-btn {
-    position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 16px; z-index: 10000;
-    width: 44px; height: 44px; border-radius: 50%; background: #262629; border: 1px solid rgba(255,255,255,.15);
-    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer;
-}
 .home-btn {
-    position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; z-index: 40;
-    width: 54px; height: 54px; border-radius: 50%;
-    background: #7C3AED; border: none; color: #fff;
-    display: flex; align-items: center; justify-content: center;
+    position: fixed;
+    bottom: 96px !important;
+    right: 16px;
+    z-index: 50;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #7C3AED;
+    border: none;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
     cursor: pointer;
 }
 .home-btn:active { transform: scale(0.95); }
-
-.slider-container { position: relative; width: 100%; height: 56px; background: #262629; border-radius: 28px; overflow: hidden; touch-action: none; margin-top: 12px; }
-.slider-fill { position: absolute; top: 0; left: 0; height: 100%; width: 100%; background: #7C3AED; transform-origin: right; transition: transform 15s linear; }
-.slider-handle { position: absolute; top: 4px; left: 4px; width: 48px; height: 48px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: grab; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
-.slider-text { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 14px; pointer-events: none; z-index: 1; }
 
 @media (orientation:landscape) and (max-height:540px){
 header{padding:calc(6px + env(safe-area-inset-top)) 0 4px;gap:8px}
@@ -286,22 +291,22 @@ body{padding-bottom:calc(105px + env(safe-area-inset-bottom)) !important}
 .card{padding:10px 12px;margin-bottom:8px;border-radius:12px}
 .earnings-card{padding:8px 12px !important}
 .earnings-card .earn-value{font-size:20px !important;margin-top:0 !important;line-height:1.1}
+.earnings-card .pie-wrap{display:none}
+.earnings-card .divider{margin:6px 0}
+.earnings-card .kv{padding:4px 0}
+.earnings-card .kv .k,.earnings-card .kv .v{font-size:11px}
 .panel-grid{grid-template-columns:repeat(3,1fr);gap:7px}
 .panel-square{aspect-ratio:auto;min-height:70px;padding:7px;gap:4px;border-radius:10px}
 .panel-square .ps-icon{width:24px;height:24px}
 .panel-square .ps-label{font-size:10px;line-height:1.15}
-.order-grid{grid-template-columns:repeat(3,1fr);gap:7px}
-.order-tile{min-height:76px;padding:8px;border-radius:10px;gap:3px}
+.order-grid,.store-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+.order-tile,.store-card{min-height:76px;padding:8px;border-radius:10px;gap:3px}
 .btn{padding:9px 12px;font-size:12.5px;border-radius:10px}
-.btn.primary,.btn.purple{height:48px;font-size:15px}
 #nav{min-height:52px;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
 #nav button.center{width:46px;height:46px;min-width:46px;max-width:46px;transform:translateY(-8px)}
 .fullscreen-overlay .fo-icon{width:56px;height:56px}
 .fullscreen-overlay .fo-title{font-size:26px}
 .fullscreen-overlay .fo-btn{padding:14px 28px;font-size:16px}
-.taxi-bottom-sheet{bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important; max-height:45vh}
-.taxi-order-overlay{bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important}
-.home-btn { bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 @media (min-width:640px) and (min-height:520px){
 .panel-grid{grid-template-columns:repeat(3,1fr);gap:14px}
@@ -311,6 +316,7 @@ body{padding-bottom:calc(105px + env(safe-area-inset-bottom)) !important}
 @media (min-width:1000px){
 .panel-grid{grid-template-columns:repeat(4,1fr)}
 .order-grid{grid-template-columns:repeat(4,1fr)}
+.store-grid{grid-template-columns:repeat(4,1fr)}
 }
 </style>
 </head>
@@ -343,70 +349,61 @@ body{padding-bottom:calc(105px + env(safe-area-inset-bottom)) !important}
 <main id="view"></main>
 </div>
 <nav id="nav" class="hidden"></nav>
-
 <button id="homeBtn" class="home-btn hidden" title="Домой">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
 </button>
-
-<div id="shiftTimerCapsule" class="hidden taxi-status-pill">
-<div class="line-dot"></div>
-<span id="shiftTimerText">На линии · 00:00:00</span>
-</div>
-
-<div id="tripStatsCapsule" class="hidden trip-stats-capsule">
-<span id="tripTimer">00:00</span>
-<span style="opacity:0.5">|</span>
-<span id="tripDistance">0.0 км</span>
-</div>
-
 <script>
 'use strict';
-let watchId = null;
-let currentPos = [54.2131, 30.2878];
-
+window.watchId = null;
 (function failsafeSplash() {
 setTimeout(function() {
-try { var s = document.getElementById('splashScreen'); if (s) s.style.display = 'none'; } catch(e){}
+try {
+var s = document.getElementById('splashScreen');
+if (s) s.style.display = 'none';
+} catch(e) { console.error('[failsafe splash]', e); }
 }, 2000);
 })();
-if ('caches' in window) { caches.keys().then(names => { names.forEach(name => caches.delete(name)); }); }
-
 var SUPABASE_URL      = "https://bbhuthatymwazauuywtk.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_Jcjts0tT18zDcldGBMhIng_KZyFqLId";
 var OWNER_EMAIL     = 'toy1bag19@gmail.com';
 var OWNER_PASSWORD  = 'Mama16papa@#$';
 var OWNER_SETUP_KEY = 'secret_owner_bootstrap_v9';
 var sb = null;
-var view = document.getElementById('view');
-var nav = document.getElementById('nav');
+var view      = document.getElementById('view');
+var nav       = document.getElementById('nav');
 var bannerBar = document.getElementById('bannerBar');
 var roleBadge = document.getElementById('roleBadge');
-var lineDot = document.getElementById('lineDot');
+var lineDot   = document.getElementById('lineDot');
 var splashScreen = document.getElementById('splashScreen');
-var homeBtn = document.getElementById('homeBtn');
-var shiftTimerCapsule = document.getElementById('shiftTimerCapsule');
-var shiftTimerText = document.getElementById('shiftTimerText');
-var tripStatsCapsule = document.getElementById('tripStatsCapsule');
-var tripTimerEl = document.getElementById('tripTimer');
-var tripDistanceEl = document.getElementById('tripDistance');
-
-function hideSplash() { try { if (splashScreen) splashScreen.style.display = 'none'; } catch(e){} }
+function hideSplash() {
+try { if (splashScreen) splashScreen.style.display = 'none'; } catch(e){}
+}
 try {
 if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
-sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+});
 }
 } catch(e) { console.error('[supabase init]', e); }
 var session = null;
 var me = null;
 var currentTab = 'panel';
-var newOrder = { tariff: 'economy', options: {}, payment: 'card', from_address: '', to_address: '', from_lat: null, from_lng: null, to_lat: null, to_lng: null, distance: 0, items: [], storeName: '', storeAddress: '' };
+var newOrder = {
+tariff: 'economy', options: {}, payment: 'card',
+from_address: '', to_address: '', from_lat: null, from_lng: null, to_lat: null, to_lng: null,
+distance: 0, items: [], storeName: '', storeAddress: ''
+};
+var statsPeriod = 'today';
 var ownerSubPanel = null;
 var TARIFF_PRICES = { economy: 6, economy_km: 2.1, comfort: 9, comfort_km: 2.5, business: 14, business_km: 3.5, delivery: 5, delivery_km: 1.5 };
 var OPTION_PRICES = { child: 2, luggage: 1.5, pet: 1.5, help: 2 };
+var currentFuelType = 'АИ-95';
 var realtimeChannel = null;
+var NOTIFY_SOUNDS = {};
+var WAIT_PRICE_PER_MIN = 0.40;
 var passengerPollInterval = null;
 var driverPollInterval = null;
-var passengerLastState = { id:null, status:null, receipt_status:null, receipt_url:null, cash_paid_status:null, passenger_coming:false, wait_paid:false, rating:null, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false, is_completed_by_passenger:false };
+var passengerLastState = { id:null, status:null, receipt_status:null, receipt_url:null, cash_paid_status:null, passenger_coming:false, wait_paid:false, rating:null, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false };
 var activeOverlay = null;
 var reviewShownFor = null;
 var arrivalSoundTimerLocal = null;
@@ -415,48 +412,56 @@ var newOrderSubmitting = false;
 var activePassengerOrder = null;
 var activeDriverOrder = null;
 var knownOrderIds = new Set();
-var declinedOrderIds = new Set();
 var newOrderRingtoneInterval = null;
 var driverMap = null;
-var passengerMap = null;
-var ownerMap = null;
 var driverMarker = null;
-var accuracyCircle = null;
-var driverCurrentPos = { lat: 54.2131, lng: 30.2878 };
-var currentHeading = 0;
-var lastGpsUpdate = 0;
-var gpsInterval = null;
-var shiftStartTime = null;
-var shiftTimerInterval = null;
-var tripStartTime = null;
-var tripTimerInterval = null;
-var tripStartPos = null;
-var waitTimerInterval = null;
-
-var TARIFF_META = { economy: { name: 'Эконом', desc: 'Быстрая и недорогая поездка' }, comfort: { name: 'Комфорт', desc: 'Просторный автомобиль, мягкий ход' }, business: { name: 'Бизнес', desc: 'Премиум-класс, максимальный комфорт' }, delivery: { name: 'Доставка', desc: 'Курьерская доставка посылок' } };
-var OPTION_META = { child: { name: 'Детское кресло' }, luggage: { name: 'Багаж' }, pet: { name: 'Питомец' }, help: { name: 'Помощь с сумками' } };
-var STATUS_LABEL = { pending:'Поиск водителя', new:'Поиск водителя', searching:'Поиск водителя', accepted:'Водитель назначен', on_way:'Водитель в пути', arrived:'Водитель на месте', in_transit:'Поездка началась', in_progress:'Поездка началась', done:'Завершён', completed:'Завершён', cancelled:'Отменён', pending_completion:'Ожидание подтверждения' };
+var TARIFF_META = {
+economy:  { name: 'Эконом',   desc: 'Быстрая и недорогая поездка' },
+comfort:  { name: 'Комфорт',  desc: 'Просторный автомобиль, мягкий ход' },
+business: { name: 'Бизнес',   desc: 'Премиум-класс, максимальный комфорт' },
+delivery: { name: 'Доставка', desc: 'Курьерская доставка посылок' }
+};
+var OPTION_META = {
+child:   { name: 'Детское кресло' },
+luggage: { name: 'Багаж' },
+pet:     { name: 'Питомец' },
+help:    { name: 'Помощь с сумками' }
+};
+var STATUS_LABEL = {
+pending:'Поиск водителя', new:'Поиск водителя', searching:'Поиск водителя', accepted:'Водитель назначен',
+on_way:'Водитель в пути', arrived:'Водитель на месте', in_transit:'Поездка началась',
+in_progress:'Поездка началась', done:'Завершён', completed:'Завершён', cancelled:'Отменён'
+};
 var ROLE_LABEL = { passenger:'Пассажир', driver:'Водитель', owner:'Владелец' };
 var PAYMENT_LABEL = { card:'На карту', cash:'Наличные' };
-
+var FUEL_TYPES = ['АИ-92','АИ-95','АИ-98','АИ-100','ДТ (Дизель)','Газ (ПБА / Метан)'];
 var SVG = {
-panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="6" y="13" width="3" height="6" rx="1"/><rect x="11" y="9" width="3" height="10" rx="1"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>',
-work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
-history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
-profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>',
-order: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>',
-phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>',
-car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>',
-star: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>',
-crown: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M2 4l3 12h14l3-12-6 4-4-8-4 8-6-4zm3 16h14v2H5v-2z"/></svg>',
-check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
-x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
-warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'
+panel:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+stats:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="6" y="13" width="3" height="6" rx="1"/><rect x="11" y="9" width="3" height="10" rx="1"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>',
+work:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
+history:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+profile:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>',
+order:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>',
+phone:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>',
+car:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>',
+star:     '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>',
+camera:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+check:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+x:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+warning:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+clock:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+store:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><path d="M9 21v-6h6v6"/></svg>'
 };
-var PANEL_SVG = { tariffs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12l-9 9-9-9V3h9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>', drivers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="17" cy="7" r="3"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>', requests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>', card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>' };
-
+var PANEL_SVG = {
+welcome:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h6"/></svg>',
+raffles:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>',
+drivers:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="17" cy="7" r="3"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>',
+requests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>',
+routes:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5-2V4l5 2 6-2 5 2v14l-5-2-6 2z"/><path d="M9 6v14M15 4v14"/></svg>',
+tariffs:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12l-9 9-9-9V3h9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+card:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+notify:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>'
+};
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -464,10 +469,21 @@ function byn(n) { return (Number(n) || 0).toFixed(2) + ' BYN'; }
 function uid() { return Math.random().toString(36).slice(2, 10); }
 function toast(msg, ms, cls) {
 ms = ms || 2600; cls = cls || '';
-var t = document.createElement('div'); t.className = 'toast ' + cls; t.textContent = msg;
+var t = document.createElement('div');
+t.className = 'toast ' + cls;
+t.textContent = msg;
 document.body.appendChild(t);
 requestAnimationFrame(function(){ t.classList.add('show'); });
 setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ try { t.remove(); } catch(e){} }, 320); }, ms);
+}
+function showModal(html, opts) {
+opts = opts || {};
+var m = document.createElement('div');
+m.className = 'modal-back';
+m.innerHTML = '<div class="modal card ' + (opts.full ? 'full' : '') + '" style="' + (opts.full?'padding:0;background:#0A0A0A':'') + '">' + html + '</div>';
+if (!opts.locked) m.addEventListener('click', function(e){ if (e.target === m) m.remove(); });
+document.body.appendChild(m);
+return m;
 }
 function avatarHTML(url, name, size) {
 size = size || 44;
@@ -491,7 +507,9 @@ else lineDot.classList.add('hidden');
 function getActiveCar() {
 if (!me || !me.active_car) return null;
 if (typeof me.active_car === 'object') return me.active_car;
-if (Array.isArray(me.cars)) { for (var i = 0; i < me.cars.length; i++) { if (me.cars[i].id === me.active_car) return me.cars[i]; } }
+if (Array.isArray(me.cars)) {
+for (var i = 0; i < me.cars.length; i++) { if (me.cars[i].id === me.active_car) return me.cars[i]; }
+}
 return null;
 }
 async function geocode(query) {
@@ -502,31 +520,16 @@ var url = 'https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(q
 var r = await fetch(url, { headers: { 'Accept': 'application/json' } });
 var arr = await r.json();
 return (arr || []).map(function(x){
-var a = x.address || {};
-var parts = [];
-if (a.city || a.town || a.village) parts.push(a.city || a.town || a.village);
-if (a.road) parts.push(a.road);
-if (a.house_number) parts.push(a.house_number);
-var display = parts.length > 0 ? parts.join(', ') : x.display_name;
-return { display: display, short: display, lat: parseFloat(x.lat), lng: parseFloat(x.lon) };
+return { display: x.display_name, short: x.name || (x.display_name || '').split(',')[0], lat: parseFloat(x.lat), lng: parseFloat(x.lon) };
 });
 } catch (e) { return []; }
 }
 async function reverseGeocode(lat, lng) {
 try {
-var url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=ru`;
-var r = await fetch(url);
+var r = await fetch('https://nominatim.openstreetmap.org/reverse?lat=' + lat + '&lon=' + lng + '&format=json&accept-language=ru&addressdetails=1');
 var d = await r.json();
-if (d && d.address) {
-var a = d.address;
-var parts = [];
-if (a.city || a.town || a.village) parts.push(a.city || a.town || a.village);
-if (a.road) parts.push(a.road);
-if (a.house_number) parts.push(a.house_number);
-return parts.length > 0 ? parts.join(', ') : (d.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`);
-}
-return d.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-} catch(e) { return `${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
+return d.display_name || (lat.toFixed(5) + ', ' + lng.toFixed(5));
+} catch(e) { return lat.toFixed(5) + ', ' + lng.toFixed(5); }
 }
 async function osrmDistance(lat1, lng1, lat2, lng2) {
 if ([lat1, lng1, lat2, lng2].some(function(v){ return typeof v !== 'number' || isNaN(v); })) return null;
@@ -537,130 +540,42 @@ var timer = setTimeout(function(){ ctrl.abort(); }, 4500);
 var r = await fetch(url, { signal: ctrl.signal });
 clearTimeout(timer);
 var d = await r.json();
-if (d.routes && d.routes[0] && typeof d.routes[0].distance === 'number') { return Math.round((d.routes[0].distance / 1000) * 100) / 100; }
+if (d.routes && d.routes[0] && typeof d.routes[0].distance === 'number') {
+return Math.round((d.routes[0].distance / 1000) * 100) / 100;
+}
 } catch(e){}
 return null;
-}
-async function ensureCoords(order) {
-if ((!order.from_lat || order.from_lat == 0) && order.from_address) {
-var res = await geocode(order.from_address);
-if (res.length) { order.from_lat = res[0].lat; order.from_lng = res[0].lng; }
-}
-if ((!order.to_lat || order.to_lat == 0) && order.to_address) {
-var res = await geocode(order.to_address);
-if (res.length) { order.to_lat = res[0].lat; order.to_lng = res[0].lng; }
-}
-return order;
-}
-async function updateActiveRoute(map, order) {
-if (!map) return;
-order = await ensureCoords(order);
-if (map._routeLayer) { map.removeLayer(map._routeLayer); }
-var start = driverCurrentPos || { lat: 54.2131, lng: 30.2878 };
-var end = null;
-var color = '#7C3AED';
-if (order.status === 'in_transit' || order.status === 'in_progress') {
-start = { lat: order.from_lat, lng: order.from_lng };
-end = { lat: order.to_lat, lng: order.to_lng };
-color = '#FCE000';
-} else {
-end = { lat: order.from_lat, lng: order.from_lng };
-}
-if (start && end && start.lat && end.lat) {
-try {
-var url = 'https://router.project-osrm.org/route/v1/driving/' + start.lng + ',' + start.lat + ';' + end.lng + ',' + end.lat + '?overview=full&geometries=geojson';
-var response = await fetch(url);
-var data = await response.json();
-if (data.routes && data.routes[0]) {
-map._routeLayer = L.geoJSON(data.routes[0].geometry, { style: { color: color, weight: 5, opacity: 0.95 } }).addTo(map);
-map.flyToBounds(map._routeLayer.getBounds(), { padding: [50, 50], duration: 1.2 });
-} else { throw new Error('No route'); }
-} catch (e) {
-console.warn('OSRM failed, using fallback', e);
-map._routeLayer = L.polyline([[start.lat, start.lng], [end.lat, end.lng]], { color: color, weight: 4, dashArray: '10, 10' }).addTo(map);
-map.flyToBounds(map._routeLayer.getBounds(), { padding: [50, 50], duration: 1.2 });
-}
-}
-}
-function createDarkMap(elementId, center = [54.2131, 30.2878], zoom = 14) {
-var map = L.map(elementId, { zoomControl: true, attributionControl: false }).setView(center, zoom);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-return map;
-}
-function startGPSTracking() {
-var taxiIconHtml = `<svg width="32" height="32" viewBox="0 0 32 32" style="transform: rotate(${currentHeading}deg); transition: transform 0.5s ease;"><path d="M16 6 C12 6 8 10 8 16 L8 24 C8 28 12 30 16 30 C20 30 24 28 24 24 L24 16 C24 10 20 6 16 6 Z" fill="#FCE000" stroke="#0A0A0A" stroke-width="2"/><rect x="10" y="12" width="12" height="6" fill="#0A0A0A" rx="2"/><rect x="10" y="22" width="12" height="4" fill="#0A0A0A" rx="1"/></svg>`;
-var taxiIcon = L.divIcon({ className: 'custom-taxi-marker', html: taxiIconHtml, iconSize: [32, 32], iconAnchor: [16, 16] });
-
-if (navigator.geolocation) {
-try {
-watchId = navigator.geolocation.watchPosition(function(pos) {
-driverCurrentPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-if (pos.coords.heading) currentHeading = pos.coords.heading;
-var icon = L.divIcon({ className: 'custom-taxi-marker', html: `<svg width="32" height="32" viewBox="0 0 32 32" style="transform: rotate(${currentHeading}deg); transition: transform 0.5s ease;"><path d="M16 6 C12 6 8 10 8 16 L8 24 C8 28 12 30 16 30 C20 30 24 28 24 24 L24 16 C24 10 20 6 16 6 Z" fill="#FCE000" stroke="#0A0A0A" stroke-width="2"/><rect x="10" y="12" width="12" height="6" fill="#0A0A0A" rx="2"/><rect x="10" y="22" width="12" height="4" fill="#0A0A0A" rx="1"/></svg>`, iconSize: [32, 32], iconAnchor: [16, 16] });
-if (!driverMarker) {
-driverMarker = L.marker(driverCurrentPos, { icon: icon, draggable: true }).addTo(driverMap);
-driverMarker.on('dragend', function(e) { driverCurrentPos = e.target.getLatLng(); });
-} else { driverMarker.setIcon(icon); driverMarker.setLatLng(driverCurrentPos); }
-if (accuracyCircle) driverMap.removeLayer(accuracyCircle);
-accuracyCircle = L.circle(driverCurrentPos, { radius: pos.coords.accuracy, color: '#7C3AED', fillColor: '#7C3AED', fillOpacity: 0.1, weight: 1 }).addTo(driverMap);
-driverMap.flyTo(driverCurrentPos, 15, { duration: 1.0 });
-var now = Date.now();
-if (now - lastGpsUpdate > 5000 && me && me.is_online) {
-lastGpsUpdate = now;
-sb.from('profiles').update({ driver_lat: driverCurrentPos.lat, driver_lng: driverCurrentPos.lng }).eq('id', me.id).then(function(){}).catch(function(){});
-}
-}, function(err) {
-console.warn('GPS error, using fallback Shklov');
-if (!driverMarker) {
-driverMarker = L.marker([54.2131, 30.2878], { icon: taxiIcon, draggable: true }).addTo(driverMap);
-driverMarker.on('dragend', function(e) { driverCurrentPos = e.target.getLatLng(); });
-}
-}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 });
-} catch (e) {
-console.warn('GPS exception, using fallback Shklov');
-if (!driverMarker) {
-driverMarker = L.marker([54.2131, 30.2878], { icon: taxiIcon, draggable: true }).addTo(driverMap);
-driverMarker.on('dragend', function(e) { driverCurrentPos = e.target.getLatLng(); });
-}
-}
-} else {
-if (!driverMarker) {
-driverMarker = L.marker([54.2131, 30.2878], { icon: taxiIcon, draggable: true }).addTo(driverMap);
-driverMarker.on('dragend', function(e) { driverCurrentPos = e.target.getLatLng(); });
-}
-}
-window.addEventListener('deviceorientation', function(event) {
-if (event.alpha !== null) {
-currentHeading = 360 - event.alpha;
-if (driverMarker) {
-var icon = L.divIcon({ className: 'custom-taxi-marker', html: `<svg width="32" height="32" viewBox="0 0 32 32" style="transform: rotate(${currentHeading}deg); transition: transform 0.5s ease;"><path d="M16 6 C12 6 8 10 8 16 L8 24 C8 28 12 30 16 30 C20 30 24 28 24 24 L24 16 C24 10 20 6 16 6 Z" fill="#FCE000" stroke="#0A0A0A" stroke-width="2"/><rect x="10" y="12" width="12" height="6" fill="#0A0A0A" rx="2"/><rect x="10" y="22" width="12" height="4" fill="#0A0A0A" rx="1"/></svg>`, iconSize: [32, 32], iconAnchor: [16, 16] });
-driverMarker.setIcon(icon);
-}
-}
-});
-if (driverMap) {
-driverMap.on('click', function(e) {
-if (driverMarker) { driverMarker.setLatLng(e.latlng); driverCurrentPos = e.latlng; }
-});
-}
 }
 function openMapPicker(target) {
 if (!window.L) { toast('Карта не загружена'); return; }
 var wrap = document.createElement('div');
-wrap.className = 'map-picker-modal';
-wrap.innerHTML = '<button class="map-close-btn" id="mapCancel">&times;</button>' +
-'<div class="map-search-bar" style="position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;right:70px;z-index:10000;display:flex;gap:6px;background:rgba(22,22,24,.96);padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.15);box-shadow:0 8px 24px rgba(0,0,0,.5)">' +
-'<input id="mapSearchInput" placeholder="Город или улица" style="flex:1;background:transparent;border:0;color:#fff;outline:none;font-size:14px">' +
-'<button id="mapSearchBtn" style="background:#FCE000;color:#0A0A0A;border:0;border-radius:8px;padding:0 12px;font-weight:600;cursor:pointer">Найти</button>' +
+wrap.className = 'modal-back';
+wrap.innerHTML = '<div class="modal full" style="position:relative;display:flex;flex-direction:column;background:#0A0A0A;padding:0">' +
+'<div class="map-search-bar" style="position:relative;top:auto;left:auto;right:auto;margin:calc(8px + env(safe-area-inset-top)) 8px 8px">' +
+'<input id="mapSearchInput" placeholder="Город или деревня (Шклов, Говяды, Черноручье, Могилёв...)" autocomplete="off">' +
+'<button id="mapSearchBtn" type="button">Найти</button>' +
 '</div>' +
 '<div id="mapPicker" style="flex:1;min-height:0"></div>' +
-'<div class="map-confirm-bar"><button class="mc-ok" id="mapOk"><span style="display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Подтвердить адрес</span></button></div>';
+'<div class="map-confirm-bar" style="position:relative;bottom:auto;left:auto;right:auto;margin:8px 8px calc(8px + env(safe-area-inset-bottom))">' +
+'<button class="mc-cancel" id="mapCancel" type="button">Отмена</button>' +
+'<button class="mc-ok" id="mapOk" type="button">Подтвердить адрес</button>' +
+'</div>' +
+'</div>';
 document.body.appendChild(wrap);
-var map = createDarkMap('mapPicker');
+var map = L.map(wrap.querySelector('#mapPicker'), { zoomControl: true }).setView([53.9, 30.33], 8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
 var marker = null;
-if (target === 'from' && newOrder.from_lat != null) { map.setView([newOrder.from_lat, newOrder.from_lng], 14); marker = L.marker([newOrder.from_lat, newOrder.from_lng]).addTo(map); }
-else if (target === 'to' && newOrder.to_lat != null) { map.setView([newOrder.to_lat, newOrder.to_lng], 14); marker = L.marker([newOrder.to_lat, newOrder.to_lng]).addTo(map); }
-map.on('click', function(e){ if (marker) marker.setLatLng(e.latlng); else marker = L.marker(e.latlng).addTo(map); });
+if (target === 'from' && newOrder.from_lat != null) {
+map.setView([newOrder.from_lat, newOrder.from_lng], 14);
+marker = L.marker([newOrder.from_lat, newOrder.from_lng]).addTo(map);
+} else if (target === 'to' && newOrder.to_lat != null) {
+map.setView([newOrder.to_lat, newOrder.to_lng], 14);
+marker = L.marker([newOrder.to_lat, newOrder.to_lng]).addTo(map);
+}
+map.on('click', function(e){
+if (marker) marker.setLatLng(e.latlng);
+else marker = L.marker(e.latlng).addTo(map);
+});
 var doSearch = async function(){
 var q = wrap.querySelector('#mapSearchInput').value.trim();
 if (!q) return;
@@ -668,7 +583,8 @@ var res = await geocode(q);
 if (!res.length) { toast('Не найдено'); return; }
 var p = res[0];
 map.setView([p.lat, p.lng], 14, { animate: true });
-if (marker) marker.setLatLng([p.lat, p.lng]); else marker = L.marker([p.lat, p.lng]).addTo(map);
+if (marker) marker.setLatLng([p.lat, p.lng]);
+else marker = L.marker([p.lat, p.lng]).addTo(map);
 toast('Найдено: ' + p.short);
 };
 wrap.querySelector('#mapSearchBtn').onclick = doSearch;
@@ -677,16 +593,19 @@ wrap.querySelector('#mapCancel').onclick = function(){ wrap.remove(); };
 wrap.querySelector('#mapOk').onclick = async function(){
 if (!marker) { toast('Укажите точку на карте'); return; }
 var ll = marker.getLatLng();
-wrap.querySelector('#mapOk').textContent = 'Определяем адрес...';
 var addr = await reverseGeocode(ll.lat, ll.lng);
-wrap.querySelector('#mapOk').innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Подтвердить адрес</span>';
-if (target === 'from') { newOrder.from_address = addr; newOrder.from_lat = ll.lat; newOrder.from_lng = ll.lng; var inp = document.getElementById('fromInput'); if (inp) inp.value = addr; }
-else { newOrder.to_address = addr; newOrder.to_lat = ll.lat; newOrder.to_lng = ll.lng; var inp2 = document.getElementById('toInput'); if (inp2) inp2.value = addr; }
+if (target === 'from') {
+newOrder.from_address = addr; newOrder.from_lat = ll.lat; newOrder.from_lng = ll.lng;
+var inp = document.getElementById('fromInput'); if (inp) inp.value = addr;
+} else {
+newOrder.to_address = addr; newOrder.to_lat = ll.lat; newOrder.to_lng = ll.lng;
+var inp2 = document.getElementById('toInput'); if (inp2) inp2.value = addr;
+}
 wrap.remove();
 await recalcDistance();
 renderOrderTab();
 };
-setTimeout(function(){ try { map.invalidateSize(true); } catch(e){} }, 200);
+setTimeout(function(){ try { map.invalidateSize(); } catch(e){} }, 100);
 }
 async function recalcDistance() {
 if (newOrder.from_lat != null && newOrder.to_lat != null) {
@@ -694,30 +613,43 @@ var d = await osrmDistance(newOrder.from_lat, newOrder.from_lng, newOrder.to_lat
 newOrder.distance = d || 0;
 } else newOrder.distance = 0;
 var el = document.getElementById('distanceView');
-if (el) el.textContent = newOrder.distance ? newOrder.distance.toFixed(2) + ' км' : '---';
+if (el) el.textContent = newOrder.distance ? newOrder.distance.toFixed(2) + ' км' : '—';
 updateOrderTotal();
 }
 function ensureAudio() {
-if (!audioCtx) { var Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
+if (!audioCtx) {
+var Ctx = window.AudioContext || window.webkitAudioContext;
+if (Ctx) audioCtx = new Ctx();
+}
 if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 return audioCtx;
 }
 function beepShort() {
 try {
 var ctx = ensureAudio(); if (!ctx) return;
-var t0 = ctx.currentTime; var o = ctx.createOscillator(); var g = ctx.createGain();
+var t0 = ctx.currentTime;
+var o = ctx.createOscillator();
+var g = ctx.createGain();
 o.type = 'sine'; o.frequency.value = 880;
-g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
-o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 0.16);
+g.gain.setValueAtTime(0.0001, t0);
+g.gain.linearRampToValueAtTime(0.25, t0 + 0.02);
+g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+o.connect(g); g.connect(ctx.destination);
+o.start(t0); o.stop(t0 + 0.16);
 } catch(e){}
 }
 function beepNewOrder() {
 try {
 var ctx = ensureAudio(); if (!ctx) return;
-var t0 = ctx.currentTime; var o = ctx.createOscillator(); var g = ctx.createGain();
+var t0 = ctx.currentTime;
+var o = ctx.createOscillator();
+var g = ctx.createGain();
 o.type = 'sine'; o.frequency.value = 880;
-g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.22, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
-o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 0.16);
+g.gain.setValueAtTime(0.0001, t0);
+g.gain.linearRampToValueAtTime(0.22, t0 + 0.02);
+g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+o.connect(g); g.connect(ctx.destination);
+o.start(t0); o.stop(t0 + 0.16);
 } catch(e){}
 }
 function startNewOrderRingtone() {
@@ -726,13 +658,18 @@ beepNewOrder();
 newOrderRingtoneInterval = setInterval(beepNewOrder, 1500);
 }
 function stopNewOrderRingtone() {
-if (newOrderRingtoneInterval) { clearInterval(newOrderRingtoneInterval); newOrderRingtoneInterval = null; }
+if (newOrderRingtoneInterval) {
+clearInterval(newOrderRingtoneInterval);
+newOrderRingtoneInterval = null;
+}
 }
 function playAcceptSound() {
 try {
-var ctx = ensureAudio(); if (!ctx) return; var t0 = ctx.currentTime;
+var ctx = ensureAudio(); if (!ctx) return;
+var t0 = ctx.currentTime;
 [523.25, 659.25, 783.99].forEach(function(f,i){
-var o = ctx.createOscillator(); var g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+var o = ctx.createOscillator(); var g = ctx.createGain();
+o.type = 'triangle'; o.frequency.value = f;
 var st = t0 + i*0.1;
 g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(0.22, st+0.02); g.gain.exponentialRampToValueAtTime(0.0001, st+0.55);
 o.connect(g); g.connect(ctx.destination); o.start(st); o.stop(st+0.6);
@@ -741,9 +678,11 @@ o.connect(g); g.connect(ctx.destination); o.start(st); o.stop(st+0.6);
 }
 function playErrorSound() {
 try {
-var ctx = ensureAudio(); if (!ctx) return; var t0 = ctx.currentTime;
+var ctx = ensureAudio(); if (!ctx) return;
+var t0 = ctx.currentTime;
 [220, 165, 110].forEach(function(f,i){
-var o = ctx.createOscillator(); var g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = f;
+var o = ctx.createOscillator(); var g = ctx.createGain();
+o.type = 'sawtooth'; o.frequency.value = f;
 var st = t0 + i*0.18;
 g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(0.15, st+0.02); g.gain.exponentialRampToValueAtTime(0.0001, st+0.35);
 o.connect(g); g.connect(ctx.destination); o.start(st); o.stop(st+0.4);
@@ -752,9 +691,11 @@ o.connect(g); g.connect(ctx.destination); o.start(st); o.stop(st+0.4);
 }
 function playOnMyWaySound() {
 try {
-var ctx = ensureAudio(); if (!ctx) return; var t0 = ctx.currentTime;
+var ctx = ensureAudio(); if (!ctx) return;
+var t0 = ctx.currentTime;
 [440, 554, 659, 880].forEach(function(f,i){
-var o = ctx.createOscillator(); var g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
+var o = ctx.createOscillator(); var g = ctx.createGain();
+o.type = 'sine'; o.frequency.value = f;
 var st = t0 + i*0.08;
 g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(0.18, st+0.02); g.gain.exponentialRampToValueAtTime(0.0001, st+0.4);
 o.connect(g); g.connect(ctx.destination); o.start(st); o.stop(st+0.45);
@@ -783,57 +724,71 @@ if (r2.data && r2.data.session) auto = true;
 }
 await new Promise(function(r){ setTimeout(r, 400); });
 var profRes = await sb.from('profiles').select('id, role').ilike('email', OWNER_EMAIL).maybeSingle();
-if (profRes.data && profRes.data.role !== 'owner') { await sb.from('profiles').update({ role:'owner' }).eq('id', profRes.data.id); }
+if (profRes.data && profRes.data.role !== 'owner') {
+await sb.from('profiles').update({ role:'owner' }).eq('id', profRes.data.id);
+}
 if (auto) {
 await new Promise(function(r){ setTimeout(r, 200); });
 var now = await sb.auth.getSession();
-if (now.data && now.data.session && now.data.session.user && now.data.session.user.email && now.data.session.user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) { await sb.auth.signOut(); }
+if (now.data && now.data.session && now.data.session.user && now.data.session.user.email && now.data.session.user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
+await sb.auth.signOut();
+}
 }
 localStorage.setItem(OWNER_SETUP_KEY, 'ok');
 } catch(e){ console.warn('[ensureOwner]', e); }
 }
 async function boot() {
 hideSplash();
-if (!sb) { view.innerHTML = '<div class="auth-wrap"><div class="card"><h3>Не настроено</h3><p class="muted tiny" style="margin-top:8px">Проверьте подключение Supabase.</p></div></div>'; return; }
+if (!sb) {
+view.innerHTML = '<div class="auth-wrap"><div class="card"><h3>Не настроено</h3><p class="muted tiny" style="margin-top:8px">Проверьте подключение Supabase.</p></div></div>';
+return;
+}
 try { await ensureOwnerAccount(); } catch(e){ console.error('[boot ensureOwner]', e); }
 var data = null;
 try { data = await sb.auth.getSession(); } catch(e){ console.error('[boot getSession]', e); }
 session = (data && data.session) || null;
 if (!session) { renderAuth('login'); return; }
-try { await loadProfile(); await enterApplication(); } catch(e) { console.error('[boot profile]', e); renderAuth('login'); }
+try {
+await loadProfile();
+await enterApplication();
+} catch(e) {
+console.error('[boot profile]', e);
+renderAuth('login');
+}
 }
 async function loadProfile() {
 var u = session.user;
 var isOwnerEmail = (u.email || '').toLowerCase() === OWNER_EMAIL.toLowerCase();
 var data = null;
-try { var r = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle(); data = r.data; } catch(e){ console.warn('[loadProfile]', e); }
+try {
+var r = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+data = r.data;
+} catch(e){ console.warn('[loadProfile]', e); }
 if (data) {
-if (isOwnerEmail && data.role !== 'owner') { await sb.from('profiles').update({ role:'owner' }).eq('id', u.id); data.role = 'owner'; }
-me = data;
-if (me.declined_order_ids && Array.isArray(me.declined_order_ids)) {
-me.declined_order_ids.forEach(id => declinedOrderIds.add(id));
+if (isOwnerEmail && data.role !== 'owner') {
+await sb.from('profiles').update({ role:'owner' }).eq('id', u.id);
+data.role = 'owner';
 }
+me = data;
 } else {
-var payload = { id: u.id, name: (u.user_metadata && u.user_metadata.name) || 'Пользователь', phone: (u.user_metadata && u.user_metadata.phone) || '', email: u.email, role: isOwnerEmail ? 'owner' : 'passenger', declined_order_ids: [] };
+var payload = { id: u.id, name: (u.user_metadata && u.user_metadata.name) || 'Пользователь', phone: (u.user_metadata && u.user_metadata.phone) || '', email: u.email, role: isOwnerEmail ? 'owner' : 'passenger' };
 try { await sb.from('profiles').upsert(payload, { onConflict:'id', ignoreDuplicates: true }); } catch(e){ console.warn(e); }
 var created = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
 me = created.data || payload;
 }
 if (!Array.isArray(me.cars)) me.cars = [];
-if (me.active_car && typeof me.active_car === 'string') { for (var i = 0; i < me.cars.length; i++) { if (me.cars[i].id === me.active_car) { me.active_car = me.cars[i]; break; } } }
+if (me.active_car && typeof me.active_car === 'string') {
+for (var i = 0; i < me.cars.length; i++) { if (me.cars[i].id === me.active_car) { me.active_car = me.cars[i]; break; } }
+}
 if (typeof me.debt_amount !== 'number') me.debt_amount = Number(me.debt_amount || 0);
 }
 async function refreshProfile() {
 try {
 var r = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
-if (r.data) { 
-me = r.data; 
-if (!Array.isArray(me.cars)) me.cars = []; 
+if (r.data) {
+me = r.data;
+if (!Array.isArray(me.cars)) me.cars = [];
 if (typeof me.debt_amount !== 'number') me.debt_amount = Number(me.debt_amount || 0);
-if (me.declined_order_ids && Array.isArray(me.declined_order_ids)) {
-declinedOrderIds.clear();
-me.declined_order_ids.forEach(id => declinedOrderIds.add(id));
-}
 }
 } catch(e){ console.warn(e); }
 return me;
@@ -842,7 +797,8 @@ async function enterApplication() {
 if (!me) { renderAuth('login'); return; }
 updateHeaderRole();
 var landing = (me.role === 'owner' || me.role === 'driver') ? 'panel' : 'order';
-currentTab = landing; ownerSubPanel = null;
+currentTab = landing;
+ownerSubPanel = null;
 try { renderShell(); } catch(e){ console.warn('[renderShell]', e); }
 try { await switchTab(landing); } catch(e){ console.warn('[switchTab]', e); }
 try { subscribeAll(); } catch(e){ console.warn('[sub]', e); }
@@ -851,32 +807,74 @@ hideSplash();
 }
 function renderAuth(mode) {
 mode = mode || 'login';
-nav.classList.add('hidden'); bannerBar.classList.add('hidden');
+nav.classList.add('hidden');
+bannerBar.classList.add('hidden');
 if (roleBadge) roleBadge.classList.add('hidden');
 if (lineDot) lineDot.classList.add('hidden');
-view.innerHTML = '<div class="auth-wrap"><div class="brand"><svg class="ghost" style="width:64px;height:64px" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50V28a18 18 0 0 1 36 0v22l-6-4.5-6 4.5-6-4.5-6 4.5-6-4.5-6 4.5z"/><circle cx="25" cy="28" r="2.6" fill="#fff" stroke="none"/><circle cx="39" cy="28" r="2.6" fill="#fff" stroke="none"/><path d="M27.5 36.5c1.6 1.8 7.4 1.8 9 0"/></svg><h1>Secret Taxi</h1><div class="muted tiny">Такси и доставка по Беларуси</div></div><div class="card"><div class="seg" id="authSeg"><button data-mode="login" class="' + (mode==='login'?'on':'') + '">Вход</button><button data-mode="signup" class="' + (mode==='signup'?'on':'') + '">Регистрация</button></div><form id="authForm">' + (mode==='signup' ? '<label class="lbl">Имя</label><input class="input" name="name" placeholder="Ваше имя" required><label class="lbl">Телефон</label><input class="input" name="phone" type="tel" placeholder="+375..." required><label class="lbl">Email</label><input class="input" name="email" type="email" placeholder="you@mail.com" required>' : '<label class="lbl">Email или телефон</label><input class="input" name="login" placeholder="you@mail.com или +375..." required>') + '<label class="lbl">Пароль</label><input class="input" name="password" type="password" placeholder="••••••••" minlength="6" required><div id="authErr" class="err hidden"></div><button class="btn primary" style="margin-top:18px" type="submit">' + (mode==='login'?'Войти':'Зарегистрироваться') + '</button></form></div></div>';
+view.innerHTML =
+'<div class="auth-wrap">' +
+'<div class="brand">' +
+'<svg class="ghost" style="width:64px;height:64px" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+'<path d="M14 50V28a18 18 0 0 1 36 0v22l-6-4.5-6 4.5-6-4.5-6 4.5-6-4.5-6 4.5z"/>' +
+'<circle cx="25" cy="28" r="2.6" fill="#fff" stroke="none"/>' +
+'<circle cx="39" cy="28" r="2.6" fill="#fff" stroke="none"/>' +
+'<path d="M27.5 36.5c1.6 1.8 7.4 1.8 9 0"/>' +
+'</svg>' +
+'<h1>Secret Taxi</h1>' +
+'<div class="muted tiny">Такси и доставка по Беларуси</div>' +
+'</div>' +
+'<div class="card">' +
+'<div class="seg" id="authSeg">' +
+'<button data-mode="login" class="' + (mode==='login'?'on':'') + '">Вход</button>' +
+'<button data-mode="signup" class="' + (mode==='signup'?'on':'') + '">Регистрация</button>' +
+'</div>' +
+'<form id="authForm">' +
+(mode==='signup' ?
+'<label class="lbl">Имя</label><input class="input" name="name" placeholder="Ваше имя" required>' +
+'<label class="lbl">Телефон</label><input class="input" name="phone" type="tel" placeholder="+375..." required>' +
+'<label class="lbl">Email</label><input class="input" name="email" type="email" placeholder="you@mail.com" required>'
+:
+'<label class="lbl">Email или телефон</label>' +
+'<input class="input" name="login" placeholder="you@mail.com или +375..." required>'
+) +
+'<label class="lbl">Пароль</label>' +
+'<input class="input" name="password" type="password" placeholder="••••••••" minlength="6" required>' +
+'<div id="authErr" class="err hidden"></div>' +
+'<button class="btn primary" style="margin-top:18px" type="submit">' + (mode==='login'?'Войти':'Зарегистрироваться') + '</button>' +
+'</form>' +
+'</div>' +
+'</div>';
 $$('#authSeg button').forEach(function(b){ b.onclick = function(){ renderAuth(b.dataset.mode); }; });
 $('#authForm').addEventListener('submit', async function(e){
 e.preventDefault();
 var err = $('#authErr'); err.classList.add('hidden');
 var submitBtn = e.target.querySelector('button[type="submit"]');
 var orig = submitBtn.textContent;
-submitBtn.disabled = true; submitBtn.textContent = 'Подождите...';
+submitBtn.disabled = true; submitBtn.textContent = 'Подождите…';
 var f = new FormData(e.target);
 var pass = f.get('password');
 try {
+var isNewSignup = false;
 if (mode === 'signup') {
 var email = String(f.get('email')).trim();
-var name = String(f.get('name')).trim();
+var name  = String(f.get('name')).trim();
 var phone = String(f.get('phone')).trim();
 var su = await sb.auth.signUp({ email: email, password: pass, options: { data: { name: name, phone: phone } } });
 if (su.error) throw su.error;
 var s = su.data.session;
-if (!s) { var si = await sb.auth.signInWithPassword({ email: email, password: pass }); if (si.error) throw new Error('Регистрация успешна. Подтвердите email.'); s = si.data.session; }
-session = s;
+if (!s) {
+var si = await sb.auth.signInWithPassword({ email: email, password: pass });
+if (si.error) throw new Error('Регистрация успешна. Подтвердите email.');
+s = si.data.session;
+}
+session = s; isNewSignup = true;
 } else {
 var login = String(f.get('login')).trim();
-if (login.indexOf('@') === -1) { var pr = await sb.from('profiles').select('email').eq('phone', login).maybeSingle(); if (!pr.data || !pr.data.email) throw new Error('Пользователь с таким телефоном не найден'); login = pr.data.email; }
+if (login.indexOf('@') === -1) {
+var pr = await sb.from('profiles').select('email').eq('phone', login).maybeSingle();
+if (!pr.data || !pr.data.email) throw new Error('Пользователь с таким телефоном не найден');
+login = pr.data.email;
+}
 var si2 = await sb.auth.signInWithPassword({ email: login, password: pass });
 if (si2.error) throw si2.error;
 session = si2.data.session;
@@ -885,12 +883,26 @@ await loadProfile();
 if (!me) throw new Error('Не удалось загрузить профиль');
 await enterApplication();
 toast('Добро пожаловать, ' + (me.name || 'друг') + '!');
-} catch (ex) { err.textContent = ex.message || 'Ошибка'; err.classList.remove('hidden'); submitBtn.disabled = false; submitBtn.textContent = orig; }
+} catch (ex) {
+err.textContent = ex.message || 'Ошибка';
+err.classList.remove('hidden');
+submitBtn.disabled = false; submitBtn.textContent = orig;
+}
 });
 }
 function navItems() {
-if (me.role === 'passenger') return [ { id:'order', ic:'order', label:'Заказ' }, { id:'history', ic:'history', label:'История' }, { id:'profile', ic:'profile', label:'Профиль' } ];
-return [ { id:'panel', ic:'panel', label:'Панель' }, { id:'stats', ic:'stats', label:'Статистика' }, { id:'work', ic:'work', label:'Работа', center:true }, { id:'history', ic:'history', label:'История' }, { id:'profile', ic:'profile', label:'Профиль' } ];
+if (me.role === 'passenger') return [
+{ id:'order', ic:'order', label:'Заказ' },
+{ id:'history', ic:'history', label:'История' },
+{ id:'profile', ic:'profile', label:'Профиль' }
+];
+return [
+{ id:'panel', ic:'panel', label:'Панель' },
+{ id:'stats', ic:'stats', label:'Статистика' },
+{ id:'work', ic:'work', label:'Работа', center:true },
+{ id:'history', ic:'history', label:'История' },
+{ id:'profile', ic:'profile', label:'Профиль' }
+];
 }
 function renderShell() {
 nav.innerHTML = navItems().map(function(it){
@@ -913,48 +925,33 @@ await refreshProfile();
 var activeCar = getActiveCar();
 var hasPhone = !!(me.driver_phone || me.phone);
 if (!activeCar || !hasPhone) { toast('Заполните телефон и добавьте авто в профиле'); switchTab('profile'); return; }
-try { await sb.from('profiles').update({ is_online:true, shift_start_time: new Date().toISOString() }).eq('id', me.id); } catch(e){}
+try { await sb.from('profiles').update({ is_online:true }).eq('id', me.id); } catch(e){}
 me.is_online = true; updateLineDot();
-shiftStartTime = Date.now();
-startShiftTimer();
 beepShort();
 await preloadKnownOrders();
-toast('Вы вышли на линию — поиск заказов активен');
+toast('Вы на линии');
 }
 switchTab('work');
-setTimeout(function(){ if(driverMap) driverMap.invalidateSize(true); }, 200);
 } else {
 var newVal = !me.is_online;
-try { await sb.from('profiles').update({ is_online:newVal, shift_start_time: null }).eq('id', me.id); } catch(e){}
+try { await sb.from('profiles').update({ is_online:newVal }).eq('id', me.id); } catch(e){}
 me.is_online = newVal;
 updateLineDot();
 if (!newVal) {
-stopArrivalSound(); stopNewOrderRingtone(); knownOrderIds = new Set();
-if (typeof watchId !== 'undefined' && watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
-if (gpsInterval) { clearInterval(gpsInterval); gpsInterval = null; }
-if (shiftTimerInterval) { clearInterval(shiftTimerInterval); shiftTimerInterval = null; }
-shiftTimerCapsule.classList.add('hidden');
-toast('Вы ушли с линии — смена завершена');
+stopArrivalSound();
+stopNewOrderRingtone();
+knownOrderIds = new Set();
+if (window.watchId !== null) { navigator.geolocation.clearWatch(window.watchId); window.watchId = null; }
 }
 renderWorkTab();
-setTimeout(function(){ if(driverMap) driverMap.invalidateSize(true); }, 200);
 }
 renderShell();
 }
-function startShiftTimer() {
-if (shiftTimerInterval) clearInterval(shiftTimerInterval);
-shiftTimerCapsule.classList.remove('hidden');
-shiftTimerInterval = setInterval(() => {
-if (!shiftStartTime) shiftStartTime = Date.now();
-const diff = Date.now() - shiftStartTime;
-const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
-const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
-const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
-if (shiftTimerText) shiftTimerText.textContent = `На линии · ${h}:${m}:${s}`;
-}, 1000);
-}
 async function preloadKnownOrders() {
-try { var res = await sb.from('orders').select('id').in('status', ['pending','new','searching']); (res.data || []).forEach(function(o){ knownOrderIds.add(o.id); }); } catch(e){ console.warn('[preloadKnownOrders]', e); }
+try {
+var res = await sb.from('orders').select('id').in('status', ['pending','new','searching']);
+(res.data || []).forEach(function(o){ knownOrderIds.add(o.id); });
+} catch(e){ console.warn('[preloadKnownOrders]', e); }
 }
 async function switchTab(tab) {
 if (tab !== 'panel') ownerSubPanel = null;
@@ -963,453 +960,418 @@ stopArrivalSound();
 renderShell();
 view.innerHTML = '<div class="center-pad"><div class="spinner"></div></div>';
 try {
-if (tab === 'panel') await renderPanelTab();
-if (tab === 'stats') await renderStatsTab();
-if (tab === 'work') await renderWorkTab();
-if (tab === 'order') await renderOrderTab();
+if (tab === 'panel')   await renderPanelTab();
+if (tab === 'stats')   await renderStatsTab();
+if (tab === 'work')    await renderWorkTab();
+if (tab === 'order')   await renderOrderTab();
 if (tab === 'history') await renderHistoryTab();
 if (tab === 'profile') await renderProfileTab();
-} catch (e) { console.error('[switchTab]', e); view.innerHTML = '<div class="card"><div class="err">Ошибка: ' + esc(e.message) + '</div></div>'; }
+} catch (e) {
+console.error('[switchTab]', e);
+view.innerHTML = '<div class="card"><div class="err">Ошибка: ' + esc(e.message) + '</div></div>';
+}
 window.scrollTo({ top: 0, behavior: 'smooth' });
-setTimeout(function(){ if(driverMap) try{driverMap.invalidateSize(true);}catch(e){} if(passengerMap) try{passengerMap.invalidateSize(true);}catch(e){} if(ownerMap) try{ownerMap.invalidateSize(true);}catch(e){} }, 200);
 }
 async function renderPanelTab() {
-if (me.role === 'owner') { if (ownerSubPanel) return renderOwnerSubPanel(ownerSubPanel); return renderOwnerHome(); }
+if (me.role === 'owner') {
+if (ownerSubPanel) return renderOwnerSubPanel(ownerSubPanel);
+return renderOwnerHome();
+}
 return renderDriverPanel();
 }
 async function renderOwnerHome() {
 view.innerHTML = '<div class="center-pad"><div class="spinner"></div></div>';
 var requestsCount = 0, driversCount = 0;
 try {
-var r1 = await sb.from('profiles').select('id', { count:'exact', head:true }).eq('driver_request','pending'); requestsCount = r1.count || 0;
-var r2 = await sb.from('profiles').select('id', { count:'exact', head:true }).eq('role','driver'); driversCount = r2.count || 0;
+var r1 = await sb.from('profiles').select('id', { count:'exact', head:true }).eq('driver_request','pending');
+requestsCount = r1.count || 0;
+var r2 = await sb.from('profiles').select('id', { count:'exact', head:true }).eq('role','driver');
+driversCount = r2.count || 0;
 } catch(e){}
-view.innerHTML = '<div class="panel-grid">' +
+view.innerHTML =
+'<div class="panel-grid">' +
 '<button class="panel-square" data-sub="tariffs"><div class="ps-icon">' + PANEL_SVG.tariffs + '</div><div class="ps-label">Тарифы и маршруты</div></button>' +
-'<button class="panel-square" data-sub="drivers"><div class="ps-icon">' + PANEL_SVG.drivers + '</div><div class="ps-label">Водители на карте</div></button>' +
-'<button class="panel-square" data-sub="requests"><div class="ps-icon">' + PANEL_SVG.requests + '</div><div class="ps-label">Заявки: ' + requestsCount + '</div></button>' +
+'<button class="panel-square" data-sub="drivers"><div class="ps-icon">' + PANEL_SVG.drivers + '</div><div class="ps-label">Водители · ' + driversCount + '</div></button>' +
+'<button class="panel-square" data-sub="requests"><div class="ps-icon">' + PANEL_SVG.requests + '</div><div class="ps-label">Заявки · ' + requestsCount + '</div></button>' +
 '<button class="panel-square" data-sub="card"><div class="ps-icon">' + PANEL_SVG.card + '</div><div class="ps-label">Реквизиты карты</div></button>' +
 '</div>';
 $$('.panel-square[data-sub]').forEach(function(b){ b.onclick = function(){ ownerSubPanel = b.dataset.sub; renderOwnerSubPanel(ownerSubPanel); }; });
 }
-function getDistanceFromShklov(lat, lng) {
-var shklovLat = 54.2131, shklovLng = 30.2878;
-var R = 6371;
-var dLat = (lat - shklovLat) * Math.PI / 180;
-var dLon = (lng - shklovLng) * Math.PI / 180;
-var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(shklovLat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-return (R * c).toFixed(1);
-}
 async function renderOwnerSubPanel(panel) {
 ownerSubPanel = panel;
-var head = function(title){ return '<div class="sub-panel-head"><button class="btn secondary sm" id="backPanel">Назад</button><div class="sub-panel-title">' + esc(title) + '</div></div>'; };
+var head = function(title){ return '<div class="sub-panel-head"><button class="btn sm" id="backPanel">Назад</button><div class="sub-panel-title">' + esc(title) + '</div></div>'; };
 if (panel === 'tariffs') {
 view.innerHTML = head('Тарифы и маршруты') +
-'<div class="card"><h3 style="margin-bottom:10px">Тарифы (База + за км)</h3>' +
-Object.keys(TARIFF_META).map(function(k){ return '<div class="kv"><span class="k">' + TARIFF_META[k].name + '</span><div class="row"><input class="input" style="max-width:80px;padding:8px" data-tp="' + k + '" type="number" step="0.5" value="' + (TARIFF_PRICES[k]||0) + '"><span class="muted">+</span><input class="input" style="max-width:80px;padding:8px" data-tpkm="' + k + '" type="number" step="0.1" value="' + (TARIFF_PRICES[k+'_km']||0) + '"><span class="muted">/км</span></div></div>'; }).join('') +
-'<div class="divider"></div><h3 style="margin-bottom:10px">Опции</h3>' +
-Object.keys(OPTION_META).map(function(k){ return '<div class="kv"><span class="k">' + OPTION_META[k].name + '</span><input class="input" style="max-width:120px;padding:8px" data-op="' + k + '" type="number" step="0.5" value="' + (OPTION_PRICES[k]||0) + '"></div>'; }).join('') +
-'<div class="divider"></div><div class="kv"><span class="k">Ожидание за 1 мин (BYN)</span><input class="input" style="max-width:120px;padding:8px" data-wait type="number" step="0.1" value="0.40"></div>' +
-'<button class="btn primary" style="margin-top:14px" id="saveTariffs">Сохранить</button></div>' +
-'<div class="card"><h3 style="margin-bottom:10px">Фиксированные маршруты от центра Шклова</h3>' +
-'<div class="row" style="margin-bottom:10px"><input class="input" id="frTo" placeholder="Куда (напр. Могилёв)"><input class="input" id="frPrice" placeholder="Цена" type="number" style="max-width:100px"><button class="btn primary sm" id="addFr">+</button></div><div id="frList"></div></div>';
+'<div class="card">' +
+'<h3 style="margin-bottom:10px">Тарифы (База + за км)</h3>' +
+Object.keys(TARIFF_META).map(function(k){
+return '<div class="kv"><span class="k">' + TARIFF_META[k].name + '</span><div class="row"><input class="input" style="max-width:80px;padding:8px" data-tp="' + k + '" type="number" step="0.5" value="' + (TARIFF_PRICES[k]||0) + '"><span class="muted">+</span><input class="input" style="max-width:80px;padding:8px" data-tpkm="' + k + '" type="number" step="0.1" value="' + (TARIFF_PRICES[k+'_km']||0) + '"><span class="muted">/км</span></div></div>';
+}).join('') +
+'<div class="divider"></div>' +
+'<h3 style="margin-bottom:10px">Опции</h3>' +
+Object.keys(OPTION_META).map(function(k){
+return '<div class="kv"><span class="k">' + OPTION_META[k].name + '</span><input class="input" style="max-width:120px;padding:8px" data-op="' + k + '" type="number" step="0.5" value="' + (OPTION_PRICES[k]||0) + '"></div>';
+}).join('') +
+'<div class="divider"></div>' +
+'<div class="kv"><span class="k">Ожидание за 1 мин (BYN)</span><input class="input" style="max-width:120px;padding:8px" data-wait type="number" step="0.1" value="' + WAIT_PRICE_PER_MIN + '"></div>' +
+'<button class="btn primary" style="margin-top:14px" id="saveTariffs">Сохранить</button>' +
+'</div>' +
+'<div class="card">' +
+'<h3 style="margin-bottom:10px">Фиксированные маршруты</h3>' +
+'<div class="row" style="margin-bottom:10px"><input class="input" id="frFrom" placeholder="Откуда (напр. Шклов)"><input class="input" id="frTo" placeholder="Куда (напр. Могилёв)"><input class="input" id="frPrice" placeholder="Цена" type="number" style="max-width:100px"><button class="btn primary sm" id="addFr">+</button></div>' +
+'<div id="frList"></div>' +
+'</div>';
 $('#saveTariffs').onclick = async function(){
-var tariffs = {}, options = {};
+var tariffs = {};
 $$('[data-tp]').forEach(function(i){ tariffs[i.dataset.tp] = Number(i.value)||0; });
 $$('[data-tpkm]').forEach(function(i){ tariffs[i.dataset.tp+'_km'] = Number(i.value)||0; });
+var options = {};
 $$('[data-op]').forEach(function(i){ options[i.dataset.op] = Number(i.value)||0; });
 var wait = Number($('[data-wait]').value)||0;
 try {
-await sb.from('settings').upsert([ { key:'tariffs', value:tariffs }, { key:'options', value:options }, { key:'wait_price', value:{ price: wait } } ], { onConflict:'key' });
-TARIFF_PRICES = Object.assign(TARIFF_PRICES, tariffs); OPTION_PRICES = Object.assign(OPTION_PRICES, options);
+await sb.from('settings').upsert([
+{ key:'tariffs', value:tariffs },
+{ key:'options', value:options },
+{ key:'wait_price', value:{ price: wait } }
+], { onConflict:'key' });
+TARIFF_PRICES = Object.assign(TARIFF_PRICES, tariffs);
+OPTION_PRICES = Object.assign(OPTION_PRICES, options);
+WAIT_PRICE_PER_MIN = wait;
 toast('Сохранено');
 } catch(e){ toast('Ошибка'); }
 };
 $('#addFr').onclick = async function(){
-var to = $('#frTo').value.trim(); var price = Number($('#frPrice').value)||0;
-if(!to || !price) return toast('Заполните все поля');
-var dist = getDistanceFromShklov(54.2131, 30.2878);
-await sb.from('fixed_routes').insert({ from_point: 'Шклов (Центр)', to_point: to, price: price, distance_km: dist });
-$('#frTo').value=''; $('#frPrice').value=''; loadFixedRoutes();
+var from = $('#frFrom').value.trim();
+var to = $('#frTo').value.trim();
+var price = Number($('#frPrice').value)||0;
+if(!from || !to || !price) return toast('Заполните все поля');
+await sb.from('fixed_routes').insert({ from_point: from, to_point: to, price: price });
+$('#frFrom').value=''; $('#frTo').value=''; $('#frPrice').value='';
+loadFixedRoutes();
 };
 loadFixedRoutes();
 } else if (panel === 'drivers') {
-view.innerHTML = head('Водители на карте в реальном времени') +
-'<div id="ownerMapWidget" style="height:60vh;width:100%;border-radius:18px;margin-bottom:12px;border:1px solid rgba(255,255,255,.15)"></div>' +
-'<div id="driversList"></div>';
-if (window.L && !ownerMap) { ownerMap = createDarkMap('ownerMapWidget'); }
-setTimeout(function(){ if(ownerMap) ownerMap.invalidateSize(true); loadOwnerDriversMap(); }, 200);
+var dr = await sb.from('profiles').select('*').eq('role','driver').order('name');
+view.innerHTML = head('Водители') +
+((dr.data||[]).map(function(d){
+return '<div class="list-card">' +
+avatarHTML(d.avatar_url, d.name) +
+'<div class="grow"><div style="font-weight:700">' + esc(d.name||'Без имени') + '</div><div class="tiny muted">' + esc(d.phone||'') + '</div></div>' +
+'<div class="badge ' + (d.is_online?'ok':'') + '">' + (d.is_online?'На линии':'Оффлайн') + '</div>' +
+'</div>';
+}).join('') || '<div class="card muted">Пока нет водителей</div>');
 } else if (panel === 'requests') {
 var rq = await sb.from('profiles').select('*').eq('driver_request','pending');
-view.innerHTML = head('Заявки на водителя') + ((rq.data||[]).map(function(d){ return '<div class="list-card">' + avatarHTML(d.avatar_url, d.name) + '<div class="grow"><div style="font-weight:700">' + esc(d.name||'') + '</div><div class="tiny muted">' + esc(d.phone||'') + '</div></div><div class="btn-row" style="flex:0 0 auto"><button class="btn sm ok" data-acc="' + d.id + '">Принять</button><button class="btn sm danger" data-rej="' + d.id + '">Отклонить</button></div></div>'; }).join('') || '<div class="card muted">Нет заявок</div>');
-$$('[data-acc]').forEach(function(b){ b.onclick = async function(){ try { await sb.from('profiles').update({ role:'driver', driver_request:'approved' }).eq('id', b.dataset.acc); toast('Принят'); renderOwnerSubPanel('requests'); } catch(e){ toast('Ошибка'); } }; });
-$$('[data-rej]').forEach(function(b){ b.onclick = async function(){ var phone = prompt('Телефон для связи (опционально)','') || ''; try { await sb.from('profiles').update({ driver_request:'rejected', rejection_phone: phone }).eq('id', b.dataset.rej); toast('Отклонён'); renderOwnerSubPanel('requests'); } catch(e){ toast('Ошибка'); } }; });
+view.innerHTML = head('Заявки на водителя') +
+((rq.data||[]).map(function(d){
+return '<div class="list-card">' +
+avatarHTML(d.avatar_url, d.name) +
+'<div class="grow"><div style="font-weight:700">' + esc(d.name||'') + '</div><div class="tiny muted">' + esc(d.phone||'') + '</div></div>' +
+'<div class="btn-row" style="flex:0 0 auto">' +
+'<button class="btn sm ok" data-acc="' + d.id + '">Принять</button>' +
+'<button class="btn sm danger" data-rej="' + d.id + '">Отклонить</button>' +
+'</div>' +
+'</div>';
+}).join('') || '<div class="card muted">Нет заявок</div>');
+$$('[data-acc]').forEach(function(b){
+b.onclick = async function(){
+try { await sb.from('profiles').update({ role:'driver', driver_request:'approved' }).eq('id', b.dataset.acc); toast('Принят'); renderOwnerSubPanel('requests'); }
+catch(e){ toast('Ошибка'); }
+};
+});
+$$('[data-rej]').forEach(function(b){
+b.onclick = async function(){
+var phone = prompt('Телефон для связи (опционально)','') || '';
+try { await sb.from('profiles').update({ driver_request:'rejected', rejection_phone: phone }).eq('id', b.dataset.rej); toast('Отклонён'); renderOwnerSubPanel('requests'); }
+catch(e){ toast('Ошибка'); }
+};
+});
 } else if (panel === 'card') {
 var cr = await sb.from('settings').select('value').eq('key','card_requisites').maybeSingle();
 var v = (cr.data && cr.data.value) || { number:'', bank:'' };
-view.innerHTML = head('Реквизиты карты') + '<div class="card"><label class="lbl">Номер карты</label><input class="input" id="crNum" value="' + esc(v.number||'') + '" placeholder="0000 0000 0000 0000"><label class="lbl">Банк</label><input class="input" id="crBank" value="' + esc(v.bank||'') + '" placeholder="Название банка"><button class="btn primary" style="margin-top:14px" id="crSave">Сохранить</button></div>';
-$('#crSave').onclick = async function(){ try { await sb.from('settings').upsert({ key:'card_requisites', value:{ number:$('#crNum').value.trim(), bank:$('#crBank').value.trim() } }, { onConflict:'key' }); toast('Сохранено'); } catch(e){ toast('Ошибка'); } };
+view.innerHTML = head('Реквизиты карты') +
+'<div class="card">' +
+'<label class="lbl">Номер карты</label>' +
+'<input class="input" id="crNum" value="' + esc(v.number||'') + '" placeholder="0000 0000 0000 0000">' +
+'<label class="lbl">Банк</label>' +
+'<input class="input" id="crBank" value="' + esc(v.bank||'') + '" placeholder="Название банка">' +
+'<button class="btn primary" style="margin-top:14px" id="crSave">Сохранить</button>' +
+'</div>';
+$('#crSave').onclick = async function(){
+var number = $('#crNum').value.trim();
+var bank = $('#crBank').value.trim();
+try { await sb.from('settings').upsert({ key:'card_requisites', value:{ number:number, bank:bank } }, { onConflict:'key' }); toast('Сохранено'); }
+catch(e){ toast('Ошибка'); }
+};
 }
-var back = $('#backPanel'); if (back) back.onclick = function(){ ownerSubPanel = null; renderPanelTab(); };
-}
-async function loadOwnerDriversMap() {
-if (!ownerMap) return;
-ownerMap.eachLayer(function (layer) { if (layer instanceof L.Marker) ownerMap.removeLayer(layer); });
-var res = await sb.from('profiles').select('id, name, active_car, is_online, driver_lat, driver_lng').eq('role', 'driver');
-var drivers = res.data || [];
-drivers.forEach(function(d) {
-if (d.driver_lat && d.driver_lng) {
-var status = d.is_online ? 'На линии' : 'Оффлайн';
-var carInfo = (d.active_car && typeof d.active_car === 'object') ? (d.active_car.brand + ' ' + d.active_car.plate) : 'Авто не указано';
-var icon = L.divIcon({ className: 'custom-driver-marker', html: '<div style="background:#7C3AED;color:#fff;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.5)">' + esc(d.name || 'Водитель') + '<br><span style="font-weight:400;opacity:0.8">' + esc(carInfo) + ' • ' + status + '</span></div>', iconSize: [100, 40], iconAnchor: [50, 20] });
-L.marker([d.driver_lat, d.driver_lng], { icon: icon }).addTo(ownerMap);
-}
-});
-if (drivers.length > 0) {
-var group = new L.featureGroup(drivers.filter(d => d.driver_lat && d.driver_lng).map(d => L.marker([d.driver_lat, d.driver_lng])));
-if (group.getLayers().length > 0) ownerMap.fitBounds(group.getBounds(), { padding: [50, 50] });
-}
+var back = $('#backPanel');
+if (back) back.onclick = function(){ ownerSubPanel = null; renderPanelTab(); };
 }
 async function loadFixedRoutes() {
 var res = await sb.from('fixed_routes').select('*').order('created_at', {ascending:false});
-var list = $('#frList'); list.innerHTML = '';
+var list = $('#frList');
+list.innerHTML = '';
 (res.data||[]).forEach(function(r){
-var el = document.createElement('div'); el.className = 'kv';
-el.innerHTML = '<span class="k">' + esc(r.from_point) + ' -> ' + esc(r.to_point) + ' <span class="muted">(' + r.distance_km + ' км)</span></span><span class="v">' + byn(r.price) + ' <button class="btn sm danger" style="margin-left:8px;padding:4px 8px" data-del="' + r.id + '">X</button></span>';
+var el = document.createElement('div');
+el.className = 'kv';
+el.innerHTML = '<span class="k">' + esc(r.from_point) + ' → ' + esc(r.to_point) + '</span><span class="v">' + byn(r.price) + ' <button class="btn sm danger" style="margin-left:8px;padding:4px 8px" data-del="' + r.id + '">X</button></span>';
 list.appendChild(el);
 });
-$$('[data-del]').forEach(function(b){ b.onclick = async function(){ await sb.from('fixed_routes').delete().eq('id', b.dataset.del); loadFixedRoutes(); }; });
+$$('[data-del]').forEach(function(b){
+b.onclick = async function(){
+await sb.from('fixed_routes').delete().eq('id', b.dataset.del);
+loadFixedRoutes();
+};
+});
 }
 async function renderDriverPanel() {
 var activeCar = getActiveCar();
 var debt = Number(me.debt_amount||0);
-view.innerHTML = (debt > 0 ? '<div class="debt-banner"><div class="db-icon">' + SVG.warning + '</div><div class="db-text"><div class="db-title">Долг: ' + byn(debt) + '</div><div class="db-sub">Погасите задолженность</div></div></div>' : '') +
-'<div class="card"><div class="row between" style="margin-bottom:8px"><div style="font-weight:700">Автомобиль</div></div>' +
-(activeCar ? '<div class="list-card" style="margin-bottom:0"><div class="grow"><div style="font-weight:700">' + esc((activeCar.brand||'') + ' ' + (activeCar.model||'')) + '</div><div class="tiny muted">' + esc(activeCar.color||'') + ' * ' + esc(activeCar.plate||'') + '</div></div></div>' : '<div class="muted tiny">Добавьте авто в профиле</div>') + '</div>';
+view.innerHTML =
+(debt > 0 ? '<div class="debt-banner"><div class="db-icon">' + SVG.warning + '</div><div class="db-text"><div class="db-title">Долг: ' + byn(debt) + '</div><div class="db-sub">Погасите задолженность</div></div></div>' : '') +
+'<div class="card">' +
+'<div class="row between" style="margin-bottom:8px"><div style="font-weight:700">Автомобиль</div></div>' +
+(activeCar
+? '<div class="list-card" style="margin-bottom:0"><div class="grow"><div style="font-weight:700">' + esc((activeCar.brand||'') + ' ' + (activeCar.model||'')) + '</div><div class="tiny muted">' + esc(activeCar.color||'') + ' · ' + esc(activeCar.plate||'') + '</div></div></div>'
+: '<div class="muted tiny">Добавьте авто в профиле</div>') +
+'</div>';
 }
 async function renderStatsTab() {
 view.innerHTML = '<div class="center-pad"><div class="spinner"></div></div>';
-var stats = { earnings: Number(me.shift_earnings||0), orders: Number(me.shift_orders||0), distance: Number(me.shift_distance||0) };
-view.innerHTML = '<div class="card earnings-card"><div class="tiny muted">Заработок за смену</div><div class="earn-value">' + byn(stats.earnings) + '</div></div>' +
-'<div class="card"><div class="summary-row"><div class="sr-label">Заказов</div><div class="sr-value">' + stats.orders + '</div></div>' +
-'<div class="summary-row"><div class="sr-label">Пробег</div><div class="sr-value">' + stats.distance.toFixed(1) + ' км</div></div>' +
-'<button class="btn secondary" style="margin-top:12px;width:100%" id="resetStats">Сбросить статистику смены</button></div>';
-if ($('#resetStats')) $('#resetStats').onclick = async function(){
-try { await sb.from('profiles').update({ shift_earnings: 0, shift_orders: 0, shift_distance: 0 }).eq('id', me.id); await refreshProfile(); toast('Статистика сброшена'); renderStatsTab(); } catch(e){ toast('Ошибка'); }
-};
+var stats = { earnings:0, orders:0, today_earnings:0, today_orders:0, card_total:0, cash_total:0 };
+view.innerHTML =
+'<div class="card earnings-card">' +
+'<div class="tiny muted">Заработок за всё время</div>' +
+'<div class="earn-value">' + byn(stats.earnings) + '</div>' +
+'</div>' +
+'<div class="card">' +
+'<div class="summary-row"><div class="sr-label">Заказов</div><div class="sr-value">' + (stats.orders||0) + '</div></div>' +
+'<div class="summary-row"><div class="sr-label">Карта</div><div class="sr-value">' + byn(stats.card_total) + '</div></div>' +
+'<div class="summary-row"><div class="sr-label">Наличные</div><div class="sr-value">' + byn(stats.cash_total) + '</div></div>' +
+'<div class="summary-row"><div class="sr-label">Сегодня</div><div class="sr-value">' + byn(stats.today_earnings) + '</div></div>' +
+'</div>';
 }
 async function renderWorkTab() {
-homeBtn.classList.remove('hidden');
 if (!me.is_online) {
-view.innerHTML = '<div class="taxi-map-wrap"><div id="driverMapWidget"></div>' +
-'<div class="taxi-status-pill"><div class="line-dot" style="background:#666;box-shadow:none;animation:none"></div> Не на линии</div>' +
-'<div class="taxi-bottom-sheet"><div class="row between" style="margin-bottom:12px"><div><div class="tiny muted">Заработок за смену</div><div class="big-num" style="color:#FCE000">' + byn(me.shift_earnings||0) + '</div></div><div class="tiny muted">Заказов: ' + (me.shift_orders||0) + '</div></div><button class="btn primary" id="goOnlineBtn" style="padding:0;font-size:16px"><span style="display:inline-flex;align-items:center;gap:12px"><span style="width:42px;height:42px;border-radius:50%;background:#0A0A0A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span> Выйти на линию</span></button></div></div>';
-var go = $('#goOnlineBtn'); if (go) go.onclick = handleCenterClick;
-if (window.L && !driverMap) { driverMap = createDarkMap('driverMapWidget'); startGPSTracking(); }
-setTimeout(function(){ if(driverMap) driverMap.invalidateSize(true); }, 200);
+view.innerHTML =
+'<div class="card">' +
+'<h3 style="font-size:18px">Вы не на линии</h3>' +
+'<p class="muted tiny" style="margin-top:8px">Нажмите центральную кнопку, чтобы выйти на линию и принимать заказы.</p>' +
+'<button class="btn primary" style="margin-top:14px" id="goOnlineBtn">Выйти на линию</button>' +
+'</div>';
+var go = $('#goOnlineBtn');
+if (go) go.onclick = handleCenterClick;
 return;
 }
-var activeRes = await sb.from('orders').select('*').eq('driver_id', me.id).in('status', ['accepted','on_way','arrived','in_transit','in_progress','waiting','pending_completion']).maybeSingle();
+var activeRes = await sb.from('orders').select('*').eq('driver_id', me.id).in('status', ['accepted','on_way','arrived','in_transit','in_progress','waiting']).maybeSingle();
 activeDriverOrder = activeRes.data || null;
-if (activeDriverOrder) { stopNewOrderRingtone(); return renderActiveDriverOrder(activeDriverOrder); }
-
-var pendingRes = await sb.from('orders').select('*').is('driver_id', null).in('status', ['pending','new','searching']).order('created_at', { ascending: true }).limit(1);
-var pendingOrder = (pendingRes.data || [])[0];
-if (pendingOrder && !knownOrderIds.has(pendingOrder.id) && !declinedOrderIds.has(pendingOrder.id)) {
-knownOrderIds.add(pendingOrder.id);
-startNewOrderRingtone();
-return renderIncomingOrder(pendingOrder);
+var mapHtml = activeDriverOrder ? '' : '<div id="driverMapWidget" style="height:50vh;width:100%;border-radius:18px;margin-bottom:12px;border:1px solid rgba(255,255,255,.25)"></div>';
+if (activeDriverOrder) {
+stopNewOrderRingtone();
+return renderActiveDriverOrder(activeDriverOrder);
 }
-
-view.innerHTML = '<div class="taxi-map-wrap"><div id="driverMapWidget"></div>' +
-'<div class="taxi-status-pill"><div class="line-dot"></div> Ищем заказы...</div>' +
-'<div class="taxi-bottom-sheet"><div class="row between" style="margin-bottom:12px"><div><div class="tiny muted">Заработок за смену</div><div class="big-num" style="color:#FCE000">' + byn(me.shift_earnings||0) + '</div></div><div class="tiny muted">Заказов: ' + (me.shift_orders||0) + '</div></div><button class="btn secondary" id="goOfflineBtn" style="padding:18px;font-size:16px">Завершить смену</button></div></div>';
-var off = $('#goOfflineBtn'); if (off) off.onclick = handleCenterClick;
-if (window.L && !driverMap) { driverMap = createDarkMap('driverMapWidget'); startGPSTracking(); }
-setTimeout(function(){ if(driverMap) driverMap.invalidateSize(true); }, 200);
+view.innerHTML = mapHtml +
+'<div class="row between" style="margin-bottom:12px"><div style="font-weight:700;font-size:18px">Доступные заказы</div><div class="badge ok" id="ordersCount">0</div></div>' +
+'<div id="ordersList" class="order-grid"></div>';
+if (window.L && !driverMap) {
+driverMap = L.map('driverMapWidget').setView([54.2131, 30.2878], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(driverMap);
+window.watchId = navigator.geolocation.watchPosition(function(pos){
+var lat = pos.coords.latitude;
+var lng = pos.coords.longitude;
+if (driverMarker) driverMarker.setLatLng([lat, lng]);
+else driverMarker = L.marker([lat, lng]).addTo(driverMap).bindPopup("Вы здесь").openPopup();
+driverMap.setView([lat, lng], 14);
+}, function(){
+if (driverMap) driverMap.setView([54.2131, 30.2878], 13);
+}, { enableHighAccuracy: true });
+}
 await refreshDriverOrders();
 }
 async function refreshDriverOrders() {
-if (!me.is_online || activeDriverOrder) return;
-var ordersRes = await sb.from('orders').select('*').is('driver_id', null).in('status', ['pending','new','searching']).order('created_at', { ascending: true });
+var ordersRes = await sb.from('orders').select('*').in('status', ['pending','new','searching']).order('created_at', { ascending: true }).limit(30);
 var orders = ordersRes.data || [];
-if (orders.length > 0) {
-var o = orders[0];
-if (!knownOrderIds.has(o.id) && !declinedOrderIds.has(o.id)) { knownOrderIds.add(o.id); startNewOrderRingtone(); }
-renderIncomingOrder(o);
-} else {
-if (driverMap && driverMap._routeLayer) { driverMap.removeLayer(driverMap._routeLayer); }
-}
-}
-function renderIncomingOrder(o) {
-if (!driverMap) return;
-stopNewOrderRingtone();
+$('#ordersCount').textContent = orders.length;
+var list = $('#ordersList');
+list.innerHTML = '';
+orders.forEach(function(o){
+var from = o.from_address || '';
+var to = o.to_address || '';
 var price = Number(o.total_price != null ? o.total_price : (o.price || 0)) || 0;
-if (driverCurrentPos && o.from_lat && o.from_lng) {
-updateActiveRoute(driverMap, o);
-}
-var overlay = document.createElement('div');
-overlay.className = 'taxi-order-overlay';
-overlay.innerHTML = '<button class="taxi-skip-btn" id="skipOrder">Пропустить</button>' +
-'<div class="route-info-badge" id="routeInfo">' + SVG.clock + ' Загрузка маршрута...</div>' +
-'<div style="font-weight:700;font-size:16px;margin-bottom:4px">' + esc(o.tariff ? TARIFF_META[o.tariff].name : 'Заказ') + '</div>' +
-'<div class="tiny muted" style="margin-bottom:12px;line-height:1.4">' + esc(o.from_address || 'Адрес не указан') + '</div>' +
-'<div class="row between" style="margin-top:12px">' +
-'<div><div class="tiny muted">К оплате</div><div class="big-num" style="color:#FCE000">' + byn(price) + '</div></div>' +
-'</div>' +
-'<div class="slider-container" id="acceptSlider">' +
-'<div class="slider-fill" id="sliderFill"></div>' +
-'<div class="slider-text">Принять заказ</div>' +
-'<div class="slider-handle" id="sliderHandle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>' +
-'</div>';
-var old = document.querySelector('.taxi-order-overlay'); if (old) old.remove();
-document.body.appendChild(overlay);
-
-var fill = $('#sliderFill');
-var handle = $('#sliderHandle');
-var container = $('#acceptSlider');
-setTimeout(() => { if(fill) fill.style.transform = 'scaleX(0)'; }, 50);
-
-var sliderStartX = 0;
-var isDragging = false;
-var maxDx = container.offsetWidth - handle.offsetWidth - 8;
-var slideTimeout = setTimeout(() => {
-if (document.body.contains(overlay)) {
-declinedOrderIds.add(o.id);
-sb.from('profiles').select('declined_order_ids').eq('id', me.id).maybeSingle().then(res => {
-var arr = res.data && res.data.declined_order_ids ? res.data.declined_order_ids : [];
-if (!arr.includes(o.id)) { arr.push(o.id); sb.from('profiles').update({ declined_order_ids: arr }).eq('id', me.id); }
-});
-overlay.remove();
-renderWorkTab();
-}
-}, 15000);
-
-var onAccept = async function() {
-clearTimeout(slideTimeout);
+var pay = PAYMENT_LABEL[o.payment_method] || '—';
+var el = document.createElement('button');
+el.className = 'order-tile';
+el.dataset.acc = o.id;
+el.innerHTML = '<div class="ot-price">' + byn(price) + '</div><div class="ot-route">' + esc(from) + ' → ' + esc(to) + '</div><div class="ot-meta">' + esc(o.tariff||'') + ' · ' + esc(pay) + '</div>';
+el.onclick = async function(){
 try {
-var r = await sb.from('orders').update({ status:'accepted', driver_id: me.id }).eq('id', o.id).is('driver_id', null).in('status', ['pending','new','searching']).select().maybeSingle();
-if (!r.data) { toast('Заказ уже принят другим водителем'); overlay.remove(); renderWorkTab(); return; }
-playAcceptSound(); overlay.remove(); if (driverMap && driverMap._routeLayer) { driverMap.removeLayer(driverMap._routeLayer); }
+var r = await sb.from('orders').update({ status:'accepted', driver_id: me.id }).eq('id', o.id).in('status', ['pending','new','searching']).select().maybeSingle();
+if (!r.data) { toast('Заказ уже принят'); refreshDriverOrders(); return; }
+stopNewOrderRingtone();
+playAcceptSound();
+toast('Заказ принят');
 renderWorkTab();
 } catch(e){ toast('Ошибка: ' + e.message); }
 };
-
-var resetSlider = function() {
-isDragging = false;
-handle.style.transform = 'translateX(0)';
-fill.style.transform = 'scaleX(1)';
-fill.style.transition = 'transform 0.3s ease';
-};
-
-handle.addEventListener('touchstart', e => { isDragging = true; sliderStartX = e.touches[0].clientX; fill.style.transition = 'none'; });
-handle.addEventListener('touchmove', e => {
-if (!isDragging) return;
-var dx = e.touches[0].clientX - sliderStartX;
-if (dx > 0 && dx < maxDx) {
-handle.style.transform = `translateX(${dx}px)`;
-fill.style.transform = `scaleX(${1 - dx/maxDx})`;
+list.appendChild(el);
+if (window.L && driverMap && o.from_lat && o.from_lng) {
+L.marker([o.from_lat, o.from_lng]).addTo(driverMap).bindPopup(esc(from) + '<br>' + byn(price));
 }
 });
-handle.addEventListener('touchend', e => {
-isDragging = false;
-var dx = parseInt(handle.style.transform.replace('translateX(', '').replace('px)', '') || 0);
-if (dx > maxDx * 0.8) {
-handle.style.transform = `translateX(${maxDx}px)`;
-fill.style.transform = 'scaleX(0)';
-onAccept();
-} else {
-resetSlider();
-}
-});
-
-$('#skipOrder').onclick = function(){ 
-clearTimeout(slideTimeout);
-declinedOrderIds.add(o.id);
-sb.from('profiles').select('declined_order_ids').eq('id', me.id).maybeSingle().then(res => {
-var arr = res.data && res.data.declined_order_ids ? res.data.declined_order_ids : [];
-if (!arr.includes(o.id)) { arr.push(o.id); sb.from('profiles').update({ declined_order_ids: arr }).eq('id', me.id); }
-});
-overlay.remove(); 
-renderWorkTab(); 
-};
 }
 async function renderActiveDriverOrder(o) {
-var passengerName = 'Пассажир'; var passengerPhone = '';
-if (o.passenger_id) { try { var pr = await sb.from('profiles').select('name,phone').eq('id', o.passenger_id).maybeSingle(); if (pr.data) { passengerName = pr.data.name || passengerName; passengerPhone = pr.data.phone || ''; } } catch(e){} }
-var from = o.from_address || ''; var to = o.to_address || '';
+var passengerName = 'Пассажир';
+var passengerPhone = '';
+if (o.passenger_id) {
+try {
+var pr = await sb.from('profiles').select('name,phone').eq('id', o.passenger_id).maybeSingle();
+if (pr.data) { passengerName = pr.data.name || passengerName; passengerPhone = pr.data.phone || ''; }
+} catch(e){}
+}
+var from = o.from_address || '';
+var to = o.to_address || '';
 var price = Number(o.total_price != null ? o.total_price : (o.price || 0)) || 0;
 var status = o.status;
 var actions = '';
-
-if (status === 'accepted' || status === 'on_way') {
-var receiptBlock = '';
-if (o.payment_method === 'card' && o.receipt_url) {
-receiptBlock = '<div class="card" style="margin-bottom:12px"><div class="row between"><div class="tiny muted">Чек от пассажира</div><div class="big-num" style="color:#FCE000">' + byn(price) + '</div></div><img class="receipt-preview" src="' + esc(o.receipt_url) + '" alt="чек" style="cursor:pointer" onclick="window.open(this.src)"><div class="btn-row" style="margin-top:12px"><button class="btn" style="flex:1;background:#16A34A;color:#fff;border-color:#16A34A" id="rcpOk">Подтвердить оплату</button><button class="btn" style="flex:1;background:#DC2626;color:#fff;border-color:#DC2626" id="rcpNo">Отклонить чек</button></div></div>';
-} else if (o.payment_method === 'card' && !o.receipt_url) {
-receiptBlock = '<div class="card muted" style="margin-bottom:12px;text-align:center"><div class="row between"><div class="tiny muted">Ожидаем чек</div><div class="big-num" style="color:#FCE000">' + byn(price) + '</div></div></div>';
-}
-actions = receiptBlock + 
-'<button class="btn primary" id="drvArrived" style="margin-bottom:12px"><span style="display:inline-flex;align-items:center;gap:12px"><span style="width:42px;height:42px;border-radius:50%;background:#0A0A0A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span> На месте</span></button>' +
-'<div class="btn-row">' +
-'<a href="tel:' + esc(passengerPhone) + '" class="btn secondary" style="flex:1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg> Позвонить</a>' +
-'<button class="btn danger-cancel" style="flex:1" id="drvCancel">Отменить заказ</button>' +
-'</div>';
+if (status === 'accepted') {
+actions = '<button class="btn primary" id="drvOnWay">Я выехал</button>';
+} else if (status === 'on_way') {
+actions = '<button class="btn primary" id="drvArrived">Я на месте</button>';
 } else if (status === 'arrived') {
-actions = '<div class="card" style="text-align:center;margin-bottom:12px"><div class="tiny muted">Время ожидания</div><div class="big-num" id="waitTimer" style="color:#FCE000;margin-top:4px">00:00</div></div>' +
-'<button class="btn secondary" id="waitPaidBtn" style="margin-bottom:12px;width:100%;background:#2E1065;color:#C4B5FD;border-color:#2E1065">Платное ожидание</button>' +
-'<button class="btn primary" id="drvStart" style="margin-bottom:12px"><span style="display:inline-flex;align-items:center;gap:12px"><span style="width:42px;height:42px;border-radius:50%;background:#0A0A0A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span> Поехали</span></button>' +
-'<div class="btn-row">' +
-'<a href="tel:' + esc(passengerPhone) + '" class="btn secondary" style="flex:1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg> Позвонить</a>' +
-'<button class="btn danger-cancel" style="flex:1" id="drvCancel">Отменить заказ</button>' +
-'</div>';
+if (o.payment_method === 'card') {
+actions = (o.receipt_url ? '<div class="card"><div class="tiny muted">Чек от пассажира</div><img class="receipt-preview" src="' + esc(o.receipt_url) + '" alt="чек"><div class="btn-row" style="margin-top:12px"><button class="btn ok" id="rcpOk">Подтвердить</button><button class="btn danger" id="rcpNo">Отклонить</button></div></div>' : '<div class="card muted">Ожидаем загрузку чека от пассажира…</div>') + '<button class="btn primary" id="drvStart" style="margin-top:8px">Начать поездку</button>';
+} else {
+if (o.cash_paid_status === 'paid_pending') {
+actions = '<div class="card"><div class="tiny muted">Пассажир сообщил об оплате наличными</div><div class="btn-row" style="margin-top:12px"><button class="btn ok" id="cashOk">Подтвердить получение</button><button class="btn danger" id="cashDebt">В долг</button></div></div>';
+} else {
+actions = '<div class="card muted">Ожидаем оплату наличными от пассажира…</div>';
+}
+actions += '<button class="btn primary" id="drvStart" style="margin-top:8px">Начать поездку</button>';
+}
 } else if (status === 'in_transit' || status === 'in_progress') {
-var payLine = '';
-if (o.payment_method === 'cash') {
-if (o.cash_paid_status === 'confirmed') {
-payLine = '<div class="row" style="margin-bottom:12px;padding:12px;background:rgba(22,163,74,0.1);border:1px solid rgba(22,163,74,0.3);border-radius:12px"><div class="grow"><div style="font-weight:700;color:#16A34A">Оплата принята</div><div class="tiny muted">Наличные</div></div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>';
-} else {
-payLine = '<div class="row" style="margin-bottom:12px"><div class="grow"><div style="font-weight:700">Оплата наличными</div><div class="tiny muted">' + byn(price) + '</div></div><button class="btn sm" style="background:#262629;border:1px solid #16A34A;color:#16A34A" id="cashOk">Подтвердить оплату</button></div>';
+actions = '<button class="btn primary" id="drvDone">Завершить поездку</button>';
 }
-} else {
-payLine = '<div class="row" style="margin-bottom:12px"><div class="grow"><div style="font-weight:700">Оплата картой</div><div class="tiny muted">' + byn(price) + '</div></div></div>';
-}
-actions = payLine + '<button class="btn primary" id="drvDone"><span style="display:inline-flex;align-items:center;gap:12px"><span style="width:42px;height:42px;border-radius:50%;background:#0A0A0A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span> Завершить</span></button>';
-} else if (status === 'pending_completion') {
-actions = '<div class="card" style="text-align:center;border-color:rgba(252,224,0,0.3)"><div class="tiny muted">Ожидание подтверждения пассажира</div><div class="spinner" style="margin:12px auto"></div></div>';
-} else if (status === 'completed' || status === 'done') {
-var payMethod = o.payment_method === 'cash' ? 'Наличными' : 'Картой';
-view.innerHTML = '<div class="taxi-map-wrap" style="background:#0A0A0A !important;z-index:40"><div class="center-pad" style="flex-direction:column;gap:24px;padding:40px 24px">' +
-'<div style="width:80px;height:80px;border-radius:50%;background:rgba(252,224,0,0.1);display:flex;align-items:center;justify-content:center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
-'<div style="text-align:center"><h2 style="font-size:24px;margin-bottom:8px">Оплачено ' + payMethod + '</h2><div class="big-num" style="color:#FCE000;font-size:36px">' + byn(price) + '</div><div class="tiny muted" style="margin-top:8px">Заказ завершён</div></div>' +
-'<div class="card" style="width:100%"><div class="summary-row"><div class="sr-label">Доход</div><div class="sr-value" style="color:#FCE000">+' + byn(price) + '</div></div></div>' +
-'<button class="btn primary" id="backToSearch" style="margin-top:12px">Продолжить работу</button>' +
-'</div></div>';
-$('#backToSearch').onclick = function() { activeDriverOrder = null; renderWorkTab(); };
-return;
-}
-
-view.innerHTML = '<div class="taxi-map-wrap"><div id="driverMapWidget"></div>' +
-'<div class="taxi-status-pill"><div class="line-dot"></div> ' + esc(STATUS_LABEL[status]||status) + '</div>' +
-'<div class="taxi-bottom-sheet">' +
-'<div class="row between" style="margin-bottom:12px"><div style="font-weight:700;font-size:16px">' + esc(to || 'Адрес назначения') + '</div><div class="badge tariff">' + esc(PAYMENT_LABEL[o.payment_method]||'') + '</div></div>' +
-'<div class="row" style="margin-bottom:16px">' +
-'<div class="grow"><div style="font-weight:700">' + esc(passengerName) + '</div>' + (passengerPhone ? '<div class="tiny muted">' + esc(passengerPhone) + '</div>' : '') + '</div>' +
-'</div>' + actions + '</div></div>';
-
-if (window.L && !driverMap) { driverMap = createDarkMap('driverMapWidget'); startGPSTracking(); }
-setTimeout(async function() {
-if (driverMap) {
-driverMap.invalidateSize(true);
-await updateActiveRoute(driverMap, o);
-}
-}, 200);
-
-if ($('#drvArrived')) $('#drvArrived').onclick = async function(){ try { await sb.from('orders').update({ status:'arrived' }).eq('id', o.id); renderWorkTab(); } catch(e){ toast('Ошибка'); } };
-if ($('#drvStart')) $('#drvStart').onclick = async function(){ 
-try { 
-await sb.from('orders').update({ status:'in_transit', trip_start_time: new Date().toISOString() }).eq('id', o.id); 
-tripStartTime = Date.now();
-tripStartPos = {...driverCurrentPos};
-if (tripTimerInterval) clearInterval(tripTimerInterval);
-tripTimerInterval = setInterval(() => {
-const diff = Date.now() - tripStartTime;
-const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
-const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
-if (tripTimerEl) tripTimerEl.textContent = `${m}:${s}`;
-}, 1000);
-tripStatsCapsule.classList.remove('hidden');
-renderWorkTab(); 
-} catch(e){ toast('Ошибка'); } 
+view.innerHTML =
+'<div class="card">' +
+'<div class="row between"><div style="font-weight:700;font-size:18px">Активный заказ</div><div class="badge ok">' + esc(STATUS_LABEL[status]||status) + '</div></div>' +
+'<div class="divider"></div>' +
+'<div class="kv"><span class="k">Откуда</span><span class="v">' + esc(from) + '</span></div>' +
+'<div class="kv"><span class="k">Куда</span><span class="v">' + esc(to) + '</span></div>' +
+'<div class="kv"><span class="k">Сумма</span><span class="v">' + byn(price) + '</span></div>' +
+'<div class="kv"><span class="k">Оплата</span><span class="v">' + esc(PAYMENT_LABEL[o.payment_method]||'') + '</span></div>' +
+'<div class="divider"></div>' +
+'<div class="row"><div class="grow"><div style="font-weight:700">' + esc(passengerName) + '</div>' + (passengerPhone ? '<div class="tiny muted">' + esc(passengerPhone) + '</div>' : '') + '</div>' +
+(passengerPhone ? '<a href="tel:' + esc(passengerPhone) + '" class="btn sm primary" style="text-decoration:none">Позвонить</a>' : '') +
+'</div>' +
+'</div>' + actions;
+if ($('#drvOnWay')) $('#drvOnWay').onclick = async function(){
+try { await sb.from('orders').update({ status:'on_way' }).eq('id', o.id); renderWorkTab(); } catch(e){ toast('Ошибка'); }
+};
+if ($('#drvArrived')) $('#drvArrived').onclick = async function(){
+try { await sb.from('orders').update({ status:'arrived' }).eq('id', o.id); renderWorkTab(); } catch(e){ toast('Ошибка'); }
+};
+if ($('#drvStart')) $('#drvStart').onclick = async function(){
+try { await sb.from('orders').update({ status:'in_transit' }).eq('id', o.id); renderWorkTab(); } catch(e){ toast('Ошибка'); }
 };
 if ($('#drvDone')) $('#drvDone').onclick = async function(){
+var waitAmount = Number(o.wait_amount || 0);
 try {
-await sb.from('orders').update({ status:'pending_completion' }).eq('id', o.id);
-toast('Ожидание подтверждения пассажиром');
+await sb.from('orders').update({ status:'done', completed_at: new Date().toISOString(), wait_paid: waitAmount > 0 ? true : !!o.wait_paid }).eq('id', o.id);
+playAcceptSound();
+toast('Поездка завершена');
 renderWorkTab();
 } catch(e){ toast('Ошибка'); }
 };
-if ($('#drvCancel')) $('#drvCancel').onclick = async function(){
-if(!confirm('Отменить заказ и вернуть его в общий поиск?')) return;
-try {
-await sb.from('orders').update({ status:'pending', driver_id: null }).eq('id', o.id);
-toast('Заказ отменён и возвращён в поиск');
-activeDriverOrder = null;
-if (driverMap && driverMap._routeLayer) { driverMap.removeLayer(driverMap._routeLayer); }
-renderWorkTab();
-} catch(e){ toast('Ошибка: ' + e.message); }
+if ($('#rcpOk')) $('#rcpOk').onclick = async function(){
+try { await sb.from('orders').update({ receipt_status:'approved' }).eq('id', o.id); playAcceptSound(); toast('Чек подтверждён'); renderWorkTab(); } catch(e){ toast('Ошибка'); }
 };
-if ($('#cashOk')) $('#cashOk').onclick = async function(){ try { await sb.from('orders').update({ cash_paid_status:'confirmed' }).eq('id', o.id); playAcceptSound(); toast('Оплата подтверждена'); renderWorkTab(); } catch(e){ toast('Ошибка'); } };
-if ($('#rcpOk')) $('#rcpOk').onclick = async function(){ try { await sb.from('orders').update({ receipt_status:'approved' }).eq('id', o.id); playAcceptSound(); toast('Чек подтверждён'); renderWorkTab(); } catch(e){ toast('Ошибка'); } };
-if ($('#rcpNo')) $('#rcpNo').onclick = async function(){ try { await sb.from('orders').update({ receipt_status:'rejected' }).eq('id', o.id); playErrorSound(); toast('Чек отклонён'); renderWorkTab(); } catch(e){ toast('Ошибка'); } };
-if ($('#waitPaidBtn')) $('#waitPaidBtn').onclick = async function(){
+if ($('#rcpNo')) $('#rcpNo').onclick = async function(){
+try { await sb.from('orders').update({ receipt_status:'rejected' }).eq('id', o.id); playErrorSound(); toast('Чек отклонён'); renderWorkTab(); } catch(e){ toast('Ошибка'); }
+};
+if ($('#cashOk')) $('#cashOk').onclick = async function(){
+try { await sb.from('orders').update({ cash_paid_status:'confirmed' }).eq('id', o.id); playAcceptSound(); toast('Оплата подтверждена'); renderWorkTab(); } catch(e){ toast('Ошибка'); }
+};
+if ($('#cashDebt')) $('#cashDebt').onclick = async function(){
 try {
-if (o.wait_start_time) {
-await sb.from('orders').update({ wait_start_time: null }).eq('id', o.id);
-if (waitTimerInterval) { clearInterval(waitTimerInterval); waitTimerInterval = null; }
-$('#waitPaidBtn').textContent = 'Платное ожидание';
-$('#waitPaidBtn').style.background = '#2E1065';
-$('#waitPaidBtn').style.color = '#C4B5FD';
-} else {
-await sb.from('orders').update({ wait_start_time: new Date().toISOString() }).eq('id', o.id);
-$('#waitPaidBtn').textContent = 'Отключить ожидание';
-$('#waitPaidBtn').style.background = '#16A34A';
-$('#waitPaidBtn').style.color = '#fff';
-waitTimerInterval = setInterval(async () => {
-var res = await sb.from('orders').select('wait_start_time, wait_amount').eq('id', o.id).maybeSingle();
-if (res.data && res.data.wait_start_time) {
-var elapsed = (Date.now() - new Date(res.data.wait_start_time).getTime()) / 60000;
-var mins = Math.floor(elapsed);
-var secs = Math.floor((elapsed - mins) * 60);
-$('#waitTimer').textContent = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
-var newAmount = (res.data.wait_amount || 0) + (0.40 / 60);
-if (Math.floor(elapsed * 10) % 10 === 0) { 
-await sb.from('orders').update({ wait_amount: newAmount }).eq('id', o.id);
-}
-}
-}, 1000);
-}
+var pr = await sb.from('profiles').select('debt_amount').eq('id', o.passenger_id).maybeSingle();
+var cur = Number((pr.data && pr.data.debt_amount) || 0);
+await sb.from('profiles').update({ debt_amount: cur + price }).eq('id', o.passenger_id);
+await sb.from('orders').update({ cash_paid_status:'debt' }).eq('id', o.id);
+playErrorSound(); toast('Записано в долг');
+renderWorkTab();
 } catch(e){ toast('Ошибка'); }
 };
 }
 async function renderOrderTab() {
-homeBtn.classList.add('hidden');
 try {
-var activeRes = await sb.from('orders').select('*').eq('passenger_id', me.id).in('status', ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','pending_completion']).order('created_at',{ ascending:false }).limit(1).maybeSingle();
+var activeRes = await sb.from('orders').select('*').eq('passenger_id', me.id).in('status', ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','waiting']).order('created_at',{ ascending:false }).limit(1).maybeSingle();
 activePassengerOrder = activeRes.data || null;
 } catch(e) { activePassengerOrder = null; }
-if (activePassengerOrder) { return renderActivePassengerOrder(activePassengerOrder); }
-view.innerHTML = '<div class="card"><div class="row between" style="margin-bottom:12px"><div style="font-weight:700;font-size:18px">Новый заказ</div></div>' +
+if (activePassengerOrder) {
+return renderActivePassengerOrder(activePassengerOrder);
+}
+view.innerHTML =
+'<div class="card">' +
+'<div class="row between" style="margin-bottom:12px"><div style="font-weight:700;font-size:18px">Новый заказ</div></div>' +
 '<div style="font-weight:700;margin-bottom:8px">Тариф</div>' +
 Object.keys(TARIFF_META).map(function(k){
-var sel = newOrder.tariff===k; var price = TARIFF_PRICES[k] || 0;
-var icon = '';
-if (k === 'economy') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>';
-else if (k === 'comfort') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>';
-else if (k === 'business') icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px"><path d="M2 4l3 12h14l3-12-6 4-4-8-4 8-6-4zm3 16h14v2H5v-2z"/></svg>';
-else icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:6px"><path d="M5 17h14M5 17v-4l2-5h10l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>';
-return '<button class="tariff-card' + (sel?' selected':'') + '" data-tariff="' + k + '"><div class="tc-left"><div class="tc-name" style="display:flex;align-items:center">' + icon + TARIFF_META[k].name + '</div><div class="tc-desc">' + TARIFF_META[k].desc + '</div></div><div class="tc-price">' + price + ' BYN</div></button>';
-}).join('') + '</div>' +
-'<div class="card"><label class="lbl">Откуда</label><div class="row"><input class="input grow" id="fromInput" placeholder="Адрес отправления" value="' + esc(newOrder.from_address||'') + '"><button class="gps-btn" id="fromMap" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></button></div>' +
-'<label class="lbl">Куда</label><div class="row"><input class="input grow" id="toInput" placeholder="Адрес назначения" value="' + esc(newOrder.to_address||'') + '"><button class="gps-btn" id="toMap" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></button></div>' +
-'<div class="kv" style="margin-top:10px"><span class="k">Расстояние</span><span class="v" id="distanceView">' + (newOrder.distance ? newOrder.distance.toFixed(2) + ' км' : '---') + '</span></div></div>' +
-'<div class="card"><div style="font-weight:700;margin-bottom:8px">Опции</div>' +
+var sel = newOrder.tariff===k;
+var price = TARIFF_PRICES[k] || 0;
+return '<button class="tariff-card' + (sel?' selected':'') + '" data-tariff="' + k + '">' +
+'<div class="tc-left"><div class="tc-name">' + TARIFF_META[k].name + '</div><div class="tc-desc">' + TARIFF_META[k].desc + '</div></div>' +
+'<div class="tc-price">' + price + ' BYN</div>' +
+'</button>';
+}).join('') +
+'</div>' +
+'<div class="card">' +
+'<label class="lbl">Откуда</label>' +
+'<div class="row"><input class="input grow" id="fromInput" placeholder="Адрес отправления" value="' + esc(newOrder.from_address||'') + '"><button class="gps-btn" id="fromMap" type="button">' +
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+'</button></div>' +
+'<label class="lbl">Куда</label>' +
+'<div class="row"><input class="input grow" id="toInput" placeholder="Адрес назначения" value="' + esc(newOrder.to_address||'') + '"><button class="gps-btn" id="toMap" type="button">' +
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+'</button></div>' +
+'<div class="kv" style="margin-top:10px"><span class="k">Расстояние</span><span class="v" id="distanceView">' + (newOrder.distance ? newOrder.distance.toFixed(2) + ' км' : '—') + '</span></div>' +
+'</div>' +
+'<div class="card">' +
+'<div style="font-weight:700;margin-bottom:8px">Опции</div>' +
 Object.keys(OPTION_META).map(function(k){
 var on = !!newOrder.options[k];
-return '<div class="opt-toggle-row"><div class="otr-label">' + OPTION_META[k].name + '<span class="otr-price">+' + byn(OPTION_PRICES[k]||0) + '</span></div><label class="switch"><input type="checkbox" data-opt="' + k + '"' + (on?' checked':'') + '><span class="sl"></span></label></div>';
-}).join('') + '</div>' +
-'<div class="card"><div style="font-weight:700;margin-bottom:8px">Оплата</div><div class="seg"><button data-pay="card" class="' + (newOrder.payment==='card'?'on':'') + '">На карту</button><button data-pay="cash" class="' + (newOrder.payment==='cash'?'on':'') + '">Наличные</button></div></div>' +
-'<div class="total-bar"><div><div class="tb-label">Итого</div><div class="tb-sum" id="orderTotal">0.00 BYN</div></div><button class="btn primary tb-btn" id="createOrderBtn">Заказать</button></div>';
+return '<div class="opt-toggle-row">' +
+'<div class="otr-label">' + OPTION_META[k].name + '<span class="otr-price">+' + byn(OPTION_PRICES[k]||0) + '</span></div>' +
+'<label class="switch"><input type="checkbox" data-opt="' + k + '"' + (on?' checked':'') + '><span class="sl"></span></label>' +
+'</div>';
+}).join('') +
+'</div>' +
+'<div class="card">' +
+'<div style="font-weight:700;margin-bottom:8px">Оплата</div>' +
+'<div class="seg">' +
+'<button data-pay="card" class="' + (newOrder.payment==='card'?'on':'') + '">На карту</button>' +
+'<button data-pay="cash" class="' + (newOrder.payment==='cash'?'on':'') + '">Наличные</button>' +
+'</div>' +
+'</div>' +
+'<div class="total-bar">' +
+'<div><div class="tb-label">Итого</div><div class="tb-sum" id="orderTotal">0.00 BYN</div></div>' +
+'<button class="btn primary tb-btn" id="createOrderBtn">Заказать</button>' +
+'</div>';
 var fromMap = $('#fromMap'); if (fromMap) fromMap.onclick = function(){ openMapPicker('from'); };
 var toMap = $('#toMap'); if (toMap) toMap.onclick = function(){ openMapPicker('to'); };
-var fromInput = $('#fromInput'); var toInput = $('#toInput');
+var fromInput = $('#fromInput');
+var toInput = $('#toInput');
 if (fromInput) fromInput.addEventListener('input', function(){ newOrder.from_address = fromInput.value; });
 if (toInput) toInput.addEventListener('input', function(){ newOrder.to_address = toInput.value; });
-$$('[data-tariff]').forEach(function(b){ b.onclick = function(){ newOrder.tariff = b.dataset.tariff; renderOrderTab(); }; });
-$$('[data-pay]').forEach(function(b){ b.onclick = function(){ newOrder.payment = b.dataset.pay; renderOrderTab(); }; });
-$$('[data-opt]').forEach(function(cb){ cb.onchange = function(){ newOrder.options[cb.dataset.opt] = cb.checked; updateOrderTotal(); }; });
-var cob = $('#createOrderBtn'); if (cob) cob.onclick = createOrder;
+$$('[data-tariff]').forEach(function(b){
+b.onclick = function(){ newOrder.tariff = b.dataset.tariff; renderOrderTab(); };
+});
+$$('[data-pay]').forEach(function(b){
+b.onclick = function(){ newOrder.payment = b.dataset.pay; renderOrderTab(); };
+});
+$$('[data-opt]').forEach(function(cb){
+cb.onchange = function(){ newOrder.options[cb.dataset.opt] = cb.checked; updateOrderTotal(); };
+});
+var cob = $('#createOrderBtn');
+if (cob) cob.onclick = createOrder;
 updateOrderTotal();
 }
 async function updateOrderTotal() {
@@ -1419,50 +1381,84 @@ var dist = Number(newOrder.distance||0);
 var opts = 0;
 Object.keys(newOrder.options).forEach(function(k){ if (newOrder.options[k]) opts += (OPTION_PRICES[k]||0); });
 var total = base + (dist * perKm) + opts;
-var el = document.getElementById('orderTotal'); if (el) el.textContent = byn(total);
+var el = document.getElementById('orderTotal');
+if (el) el.textContent = byn(total);
 return total;
 }
 async function createOrder() {
 if (newOrderSubmitting) return;
 if (!newOrder.from_address || !newOrder.to_address) { toast('Укажите адреса'); return; }
 newOrderSubmitting = true;
-var btn = $('#createOrderBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Отправка...'; }
+var btn = $('#createOrderBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Отправка…'; }
 try {
 var total = await updateOrderTotal();
-var payload = { passenger_id: me.id, driver_id: null, status: 'pending', from_address: newOrder.from_address, to_address: newOrder.to_address, from_lat: newOrder.from_lat, from_lng: newOrder.from_lng, to_lat: newOrder.to_lat, to_lng: newOrder.to_lng, total_price: total, price: total, payment_method: newOrder.payment, tariff: newOrder.tariff, options: newOrder.options || {}, created_at: new Date().toISOString() };
+var payload = {
+passenger_id: me.id,
+driver_id: null,
+status: 'pending',
+from_address: newOrder.from_address,
+to_address: newOrder.to_address,
+from_lat: newOrder.from_lat,
+from_lng: newOrder.from_lng,
+to_lat: newOrder.to_lat,
+to_lng: newOrder.to_lng,
+total_price: total,
+price: total,
+payment_method: newOrder.payment,
+tariff: newOrder.tariff,
+options: newOrder.options || {},
+created_at: new Date().toISOString()
+};
 var r = await sb.from('orders').insert(payload).select().maybeSingle();
 if (r.error) throw r.error;
 toast('Заказ создан');
 newOrder = { tariff:'economy', options:{}, payment:'card', from_address:'', to_address:'', from_lat:null, from_lng:null, to_lat:null, to_lng:null, distance:0, items:[], storeName:'', storeAddress:'' };
-currentTab = 'order'; renderShell(); renderOrderTab();
-} catch(e) { toast('Ошибка: ' + (e.message||'')); }
-finally { newOrderSubmitting = false; if (btn) { btn.disabled = false; btn.textContent = 'Заказать'; } }
+currentTab = 'order';
+renderShell();
+renderOrderTab();
+} catch(e) {
+toast('Ошибка: ' + (e.message||''));
+} finally {
+newOrderSubmitting = false;
+if (btn) { btn.disabled = false; btn.textContent = 'Заказать'; }
+}
 }
 async function renderActivePassengerOrder(o) {
-var driverName = 'Водитель'; var driverPhone = ''; var carInfo = '';
+var driverName = 'Водитель';
+var driverPhone = '';
+var carInfo = '';
 if (o.driver_id) {
 try {
 var pr = await sb.from('profiles').select('name,phone,driver_phone,active_car,cars').eq('id', o.driver_id).maybeSingle();
 if (pr.data) {
-driverName = pr.data.name || driverName; driverPhone = pr.data.driver_phone || pr.data.phone || '';
+driverName = pr.data.name || driverName;
+driverPhone = pr.data.driver_phone || pr.data.phone || '';
 var ac = pr.data.active_car;
-if (ac && typeof ac === 'object') carInfo = (ac.brand||'') + ' ' + (ac.model||'') + ' * ' + (ac.plate||'');
-else if (Array.isArray(pr.data.cars)) { for (var i = 0; i < pr.data.cars.length; i++) { if (pr.data.cars[i].id === ac) { carInfo = (pr.data.cars[i].brand||'') + ' ' + (pr.data.cars[i].model||'') + ' * ' + (pr.data.cars[i].plate||''); break; } } }
+if (ac && typeof ac === 'object') carInfo = (ac.brand||'') + ' ' + (ac.model||'') + ' · ' + (ac.plate||'');
+else if (Array.isArray(pr.data.cars)) {
+for (var i = 0; i < pr.data.cars.length; i++) {
+if (pr.data.cars[i].id === ac) { carInfo = (pr.data.cars[i].brand||'') + ' ' + (pr.data.cars[i].model||'') + ' · ' + (pr.data.cars[i].plate||''); break; }
+}
+}
 }
 } catch(e){}
 }
-var from = o.from_address || ''; var to = o.to_address || '';
+var from = o.from_address || '';
+var to = o.to_address || '';
 var price = Number(o.total_price != null ? o.total_price : (o.price || 0)) || 0;
 var status = o.status;
 var paymentBlock = '';
 if ((status === 'accepted' || status === 'on_way') && o.payment_method === 'card') {
-paymentBlock = '<div class="card pay-card"><div style="font-weight:700;margin-bottom:8px">Оплата на карту</div><div class="pc-num">0000 0000 0000 0000</div><div class="pc-bank">Secret Bank</div><div class="kv" style="margin-top:10px;border:0;padding:4px 0"><span class="k">Сумма</span><span class="v" style="color:#FCE000">' + byn(price) + '</span></div></div>' +
-'<div class="card" style="padding-bottom:120px"><div style="font-weight:700;margin-bottom:8px">Загрузить чек об оплате</div>' +
+paymentBlock = '<div class="card pay-card"><div style="font-weight:700;margin-bottom:8px">Оплата на карту</div><div class="pc-num">0000 0000 0000 0000</div><div class="pc-bank">Secret Bank</div><div class="kv" style="margin-top:10px;border:0;padding:4px 0"><span class="k">Сумма</span><span class="v" style="color:#FFD700">' + byn(price) + '</span></div></div>' +
+'<div class="card"><div style="font-weight:700;margin-bottom:8px">Загрузить чек об оплате</div>' +
 '<label class="file-btn">Выбрать фото чека<input type="file" accept="image/*" id="receiptFile"></label>' +
 '<div id="receiptPreviewWrap"></div>' +
 '<button class="btn primary" style="margin-top:10px" id="receiptSendBtn" disabled>Отправить чек</button></div>';
-if (o.receipt_status === 'approved') { paymentBlock += '<div class="card" style="border-color:rgba(90,255,160,.5);background:rgba(90,255,160,.05)"><div style="color:#6dffb0;font-weight:700">Чек подтверждён. Водитель в пути.</div></div>'; }
-else if (o.receipt_status === 'rejected') { paymentBlock += '<div class="card" style="border-color:rgba(255,90,90,.5);background:rgba(255,90,90,.05)"><div style="color:#ff8080;font-weight:700">Чек отклонён. Загрузите повторно.</div></div>'; }
+if (o.receipt_status === 'approved') {
+paymentBlock += '<div class="card" style="border-color:rgba(90,255,160,.5);background:rgba(90,255,160,.05)"><div style="color:#6dffb0;font-weight:700">Чек подтверждён. Водитель в пути.</div></div>';
+} else if (o.receipt_status === 'rejected') {
+paymentBlock += '<div class="card" style="border-color:rgba(255,90,90,.5);background:rgba(255,90,90,.05)"><div style="color:#ff8080;font-weight:700">Чек отклонён. Загрузите повторно.</div></div>';
+}
 }
 if (status === 'arrived' && o.payment_method === 'cash' && o.cash_paid_status !== 'confirmed' && o.cash_paid_status !== 'debt') {
 paymentBlock = '<div class="card"><div style="font-weight:700;margin-bottom:8px">Оплата наличными</div><div class="muted tiny" style="margin-bottom:10px">Передайте оплату водителю</div><button class="btn primary" id="cashPaidBtn">Я оплатил наличными</button></div>';
@@ -1470,84 +1466,86 @@ paymentBlock = '<div class="card"><div style="font-weight:700;margin-bottom:8px"
 if (status === 'arrived' && o.wait_amount > 0 && !o.wait_paid) {
 paymentBlock += '<div class="card"><div style="font-weight:700;margin-bottom:8px">Оплата ожидания</div><div class="btn-row" style="margin-top:8px"><button class="btn ok" id="waitPayBtn" style="flex:1">Оплатить ' + byn(o.wait_amount) + '</button><button class="btn danger" id="waitDebtBtn" style="flex:1">В долг</button></div></div>';
 }
-if (status === 'pending_completion') {
-paymentBlock = '<div class="card" style="text-align:center;border-color:rgba(252,224,0,0.3);margin-top:12px"><div style="font-weight:700;margin-bottom:8px">Заказ выполнен</div><div class="tiny muted" style="margin-bottom:12px">Подтвердите завершение поездки</div><button class="btn primary" id="passengerConfirmDone">Подтвердить</button></div>';
-}
-view.innerHTML = '<div class="card"><div class="row between"><div style="font-weight:700;font-size:18px">Ваш заказ</div><div class="badge ok">' + esc(STATUS_LABEL[status]||status) + '</div></div>' +
+view.innerHTML =
+'<div class="card">' +
+'<div class="row between"><div style="font-weight:700;font-size:18px">Ваш заказ</div><div class="badge ok">' + esc(STATUS_LABEL[status]||status) + '</div></div>' +
 '<div class="divider"></div>' +
 '<div class="kv"><span class="k">Откуда</span><span class="v">' + esc(from) + '</span></div>' +
 '<div class="kv"><span class="k">Куда</span><span class="v">' + esc(to) + '</span></div>' +
 '<div class="kv"><span class="k">Сумма</span><span class="v">' + byn(price) + '</span></div>' +
-'<div class="kv"><span class="k">Оплата</span><span class="v">' + esc(PAYMENT_LABEL[o.payment_method]||'') + '</span></div></div>' +
-(o.driver_id ? ('<div class="card"><div class="row">' + avatarHTML(null, driverName) + '<div class="grow"><div style="font-weight:700">' + esc(driverName) + '</div>' + (carInfo ? '<div class="tiny muted">' + esc(carInfo) + '</div>' : '') + '</div>' + (driverPhone ? '<a href="tel:' + esc(driverPhone) + '" class="btn secondary sm" style="text-decoration:none">Позвонить</a>' : '') + '</div></div>') : '') +
-'<div id="passengerMapWidget" style="height:40vh;width:100%;border-radius:18px;margin-bottom:12px;border:1px solid rgba(255,255,255,.15)"></div>' +
+'<div class="kv"><span class="k">Оплата</span><span class="v">' + esc(PAYMENT_LABEL[o.payment_method]||'') + '</span></div>' +
+'</div>' +
+(o.driver_id ? ('<div class="card"><div class="row">' + avatarHTML(null, driverName) + '<div class="grow"><div style="font-weight:700">' + esc(driverName) + '</div>' + (carInfo ? '<div class="tiny muted">' + esc(carInfo) + '</div>' : '') + '</div>' + (driverPhone ? '<a href="tel:' + esc(driverPhone) + '" class="btn sm primary" style="text-decoration:none">Позвонить</a>' : '') + '</div></div>') : '') +
 paymentBlock;
-if (window.L && !passengerMap) { passengerMap = createDarkMap('passengerMapWidget'); }
-setTimeout(function(){ if(passengerMap) passengerMap.invalidateSize(true); }, 200);
-setTimeout(async function() {
-if (passengerMap) {
-var orderData = await ensureCoords(o);
-if (orderData.from_lat && orderData.from_lng && orderData.to_lat && orderData.to_lng) {
-await updateActiveRoute(passengerMap, orderData); 
-}
-}
-}, 300);
-
-var rf = $('#receiptFile'); var sendBtn = $('#receiptSendBtn');
+var rf = $('#receiptFile');
+var sendBtn = $('#receiptSendBtn');
 if (rf && sendBtn) {
 var pendingDataUrl = null;
 rf.onchange = function(){
-var file = rf.files && rf.files[0]; if (!file) return;
+var file = rf.files && rf.files[0];
+if (!file) return;
 var reader = new FileReader();
-reader.onload = function(){ pendingDataUrl = reader.result; var wrap = $('#receiptPreviewWrap'); if (wrap) wrap.innerHTML = '<img class="receipt-preview" src="' + pendingDataUrl + '" alt="чек">'; sendBtn.disabled = false; };
+reader.onload = function(){
+pendingDataUrl = reader.result;
+var wrap = $('#receiptPreviewWrap');
+if (wrap) wrap.innerHTML = '<img class="receipt-preview" src="' + pendingDataUrl + '" alt="чек">';
+sendBtn.disabled = false;
+};
 reader.readAsDataURL(file);
 };
 sendBtn.onclick = async function(){
 if (!pendingDataUrl) return;
-sendBtn.disabled = true; sendBtn.textContent = 'Отправка...';
-try { await sb.from('orders').update({ receipt_url: pendingDataUrl, receipt_status: 'pending' }).eq('id', o.id); toast('Чек отправлен водителю'); renderOrderTab(); }
-catch(e){ toast('Ошибка: ' + (e.message||'')); sendBtn.disabled = false; sendBtn.textContent = 'Отправить чек'; }
+sendBtn.disabled = true; sendBtn.textContent = 'Отправка…';
+try {
+await sb.from('orders').update({ receipt_url: pendingDataUrl, receipt_status: 'pending' }).eq('id', o.id);
+toast('Чек отправлен водителю');
+renderOrderTab();
+} catch(e){ toast('Ошибка: ' + (e.message||'')); sendBtn.disabled = false; sendBtn.textContent = 'Отправить чек'; }
 };
 }
-if ($('#cashPaidBtn')) $('#cashPaidBtn').onclick = async function(){ try { await sb.from('orders').update({ cash_paid_status:'paid_pending' }).eq('id', o.id); toast('Ожидайте подтверждения'); renderOrderTab(); } catch(e){ toast('Ошибка'); } };
-if ($('#waitPayBtn')) $('#waitPayBtn').onclick = async function(){ try { await sb.from('orders').update({ wait_paid:true }).eq('id', o.id); toast('Ожидание оплачено'); renderOrderTab(); } catch(e){ toast('Ошибка'); } };
+if ($('#cashPaidBtn')) $('#cashPaidBtn').onclick = async function(){
+try { await sb.from('orders').update({ cash_paid_status:'paid_pending' }).eq('id', o.id); toast('Ожидайте подтверждения'); renderOrderTab(); } catch(e){ toast('Ошибка'); }
+};
+if ($('#waitPayBtn')) $('#waitPayBtn').onclick = async function(){
+try { await sb.from('orders').update({ wait_paid:true }).eq('id', o.id); toast('Ожидание оплачено'); renderOrderTab(); } catch(e){ toast('Ошибка'); }
+};
 if ($('#waitDebtBtn')) $('#waitDebtBtn').onclick = async function(){
 try {
 var curDebt = Number(me.debt_amount || 0) + Number(o.wait_amount || 0);
 await sb.from('profiles').update({ debt_amount: curDebt }).eq('id', me.id);
 await sb.from('orders').update({ wait_paid: true, debt_added: true }).eq('id', o.id);
-toast('Добавлено в долг'); renderOrderTab();
-} catch(e){ toast('Ошибка'); }
-};
-if ($('#passengerConfirmDone')) $('#passengerConfirmDone').onclick = async function(){
-try {
-await sb.from('orders').update({ is_completed_by_passenger: true }).eq('id', o.id);
-toast('Ожидание подтверждения водителя');
+toast('Добавлено в долг');
 renderOrderTab();
 } catch(e){ toast('Ошибка'); }
 };
 }
 async function renderHistoryTab() {
-homeBtn.classList.add('hidden');
 var q = sb.from('orders').select('*').in('status', ['done','completed','cancelled']).order('created_at', { ascending:false }).limit(50);
 if (me.role === 'driver') q = q.eq('driver_id', me.id);
 else if (me.role === 'passenger') q = q.eq('passenger_id', me.id);
 var res = await q;
 var orders = res.data || [];
 view.innerHTML = '<h3 style="font-size:18px;margin-bottom:12px">История</h3>';
-if (orders.length === 0) { view.innerHTML += '<div class="card muted">Пока нет заказов</div>'; }
-else {
+if (orders.length === 0) {
+view.innerHTML += '<div class="card muted">Пока нет заказов</div>';
+} else {
 orders.forEach(function(o){
-var from = o.from_address || ''; var to = o.to_address || '';
+var from = o.from_address || '';
+var to = o.to_address || '';
 var price = Number(o.total_price != null ? o.total_price : (o.price || 0)) || 0;
-var el = document.createElement('div'); el.className = 'list-card';
-el.innerHTML = '<div class="grow"><div style="font-weight:700">' + byn(price) + '</div><div class="tiny muted" style="margin-top:4px">' + esc(from) + ' -> ' + esc(to) + '</div><div class="tiny muted" style="margin-top:2px">' + esc(STATUS_LABEL[o.status]||o.status) + ' * ' + esc(o.created_at ? new Date(o.created_at).toLocaleString('ru-RU') : '') + '</div></div>';
+var el = document.createElement('div');
+el.className = 'list-card';
+el.innerHTML = '<div class="grow"><div style="font-weight:700">' + byn(price) + '</div><div class="tiny muted" style="margin-top:4px">' + esc(from) + ' → ' + esc(to) + '</div><div class="tiny muted" style="margin-top:2px">' + esc(STATUS_LABEL[o.status]||o.status) + ' · ' + esc(o.created_at ? new Date(o.created_at).toLocaleString('ru-RU') : '') + '</div></div>';
 if (me.role === 'passenger' && (o.status === 'done' || o.status === 'completed') && !o.rating) {
-var starBtn = document.createElement('button'); starBtn.className = 'btn secondary sm'; starBtn.textContent = 'Оценить';
+var starBtn = document.createElement('button');
+starBtn.className = 'btn sm primary';
+starBtn.textContent = 'Оценить';
 starBtn.onclick = function(){ reviewShownFor = o.id; showReviewOverlay(o); };
 el.appendChild(starBtn);
 } else if (o.rating) {
-var stars = document.createElement('div'); stars.style.color = '#FCE000'; stars.textContent = '★'.repeat(o.rating);
+var stars = document.createElement('div');
+stars.style.color = '#FFD700';
+stars.textContent = '★'.repeat(o.rating);
 el.appendChild(stars);
 }
 view.appendChild(el);
@@ -1555,38 +1553,52 @@ view.appendChild(el);
 }
 }
 async function renderProfileTab() {
-homeBtn.classList.add('hidden');
 var activeCar = getActiveCar();
 var cars = Array.isArray(me.cars) ? me.cars : [];
 var debt = Number(me.debt_amount||0);
-view.innerHTML = '<div class="card"><div class="row">' + avatarHTML(me.avatar_url, me.name, 56) + '<div class="grow"><div style="font-weight:700;font-size:16px">' + esc(me.name||'') + '</div><div class="tiny muted">' + esc(me.email||'') + '</div></div></div></div>' +
+view.innerHTML =
+'<div class="card">' +
+'<div class="row">' + avatarHTML(me.avatar_url, me.name, 56) + '<div class="grow"><div style="font-weight:700;font-size:16px">' + esc(me.name||'') + '</div><div class="tiny muted">' + esc(me.email||'') + '</div></div></div>' +
+'</div>' +
 (debt > 0 ? '<div class="debt-banner"><div class="db-icon">' + SVG.warning + '</div><div class="db-text"><div class="db-title">Долг: ' + byn(debt) + '</div></div></div>' : '') +
-'<div class="card"><label class="lbl">Имя</label><input class="input" id="pfName" value="' + esc(me.name||'') + '">' +
+'<div class="card">' +
+'<label class="lbl">Имя</label><input class="input" id="pfName" value="' + esc(me.name||'') + '">' +
 '<label class="lbl">Телефон</label><input class="input" id="pfPhone" type="tel" value="' + esc(me.phone||'') + '">' +
 '<label class="lbl">Телефон для водителя</label><input class="input" id="pfDriverPhone" type="tel" value="' + esc(me.driver_phone||'') + '">' +
-'<button class="btn primary" style="margin-top:14px" id="pfSave">Сохранить</button></div>' +
-((me.role === 'driver' || me.role === 'owner') ? '<div class="card"><div class="row between" style="margin-bottom:12px"><div style="font-weight:700">Гараж</div><button class="btn secondary sm" id="addCarBtn">Добавить</button></div><div class="garage-grid">' +
-(cars.length ? cars.map(function(c){ var isActive = activeCar && activeCar.id === c.id; return '<button class="garage-slot ' + (isActive?'active':'') + '" data-car="' + c.id + '">' + (isActive ? '<div class="gs-active-badge">АКТИВ</div>' : '') + '<div class="gs-brand">' + esc((c.brand||'') + ' ' + (c.model||'')) + '</div><div class="gs-color">' + esc(c.color||'') + '</div><div class="gs-plate">' + esc(c.plate||'') + '</div></button>'; }).join('') : '') +
-'<button class="garage-slot empty" id="addCarSlot"><div class="gs-plus">+</div><div class="gs-label">Добавить авто</div></button></div></div>' : '') +
-'<div class="card"><button class="btn secondary" id="clearHistoryBtn" style="margin-bottom:12px;width:100%">Очистить историю заказов</button><button class="btn danger" id="logoutBtn" style="margin-top:8px;width:100%">Выйти из аккаунта</button></div>';
+'<button class="btn primary" style="margin-top:14px" id="pfSave">Сохранить</button>' +
+'</div>' +
+((me.role === 'driver' || me.role === 'owner') ?
+'<div class="card">' +
+'<div class="row between" style="margin-bottom:12px"><div style="font-weight:700">Гараж</div><button class="btn sm" id="addCarBtn">Добавить</button></div>' +
+'<div class="garage-grid">' +
+(cars.length ? cars.map(function(c){
+var isActive = activeCar && activeCar.id === c.id;
+return '<button class="garage-slot ' + (isActive?'active':'') + '" data-car="' + c.id + '">' +
+(isActive ? '<div class="gs-active-badge">АКТИВ</div>' : '') +
+'<div class="gs-brand">' + esc((c.brand||'') + ' ' + (c.model||'')) + '</div>' +
+'<div class="gs-color">' + esc(c.color||'') + '</div>' +
+'<div class="gs-plate">' + esc(c.plate||'') + '</div>' +
+'</button>';
+}).join('') : '') +
+'<button class="garage-slot empty" id="addCarSlot"><div class="gs-plus">+</div><div class="gs-label">Добавить авто</div></button>' +
+'</div>' +
+'</div>' : '') +
+'<div class="card"><button class="btn danger" id="logoutBtn">Выйти из аккаунта</button></div>';
 $('#pfSave').onclick = async function(){
-try { await sb.from('profiles').update({ name: $('#pfName').value.trim(), phone: $('#pfPhone').value.trim(), driver_phone: $('#pfDriverPhone').value.trim() }).eq('id', me.id); await refreshProfile(); toast('Сохранено'); } catch(e){ toast('Ошибка: ' + e.message); }
-};
-$('#clearHistoryBtn').onclick = async function(){
-if(!confirm('Удалить всю историю заказов?')) return;
 try {
-var q = sb.from('orders').delete();
-if (me.role === 'driver') q = q.eq('driver_id', me.id); else if (me.role === 'passenger') q = q.eq('passenger_id', me.id);
-await q; toast('История очищена');
-} catch(e){ toast('Ошибка'); }
+await sb.from('profiles').update({ name: $('#pfName').value.trim(), phone: $('#pfPhone').value.trim(), driver_phone: $('#pfDriverPhone').value.trim() }).eq('id', me.id);
+await refreshProfile();
+toast('Сохранено');
+} catch(e){ toast('Ошибка: ' + e.message); }
 };
 $('#logoutBtn').onclick = async function(){
 try {
 if (driverPollInterval) { clearInterval(driverPollInterval); driverPollInterval = null; }
 if (passengerPollInterval) { clearInterval(passengerPollInterval); passengerPollInterval = null; }
 stopNewOrderRingtone();
-if (typeof watchId !== 'undefined' && watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
-await sb.auth.signOut(); session = null; me = null; renderAuth('login');
+await sb.auth.signOut();
+session = null; me = null;
+renderAuth('login');
 } catch(e){ toast('Ошибка'); }
 };
 var addCar = function(){ showCarModal(null); };
@@ -1595,39 +1607,44 @@ if ($('#addCarSlot')) $('#addCarSlot').onclick = addCar;
 $$('[data-car]').forEach(function(b){
 b.onclick = async function(){
 try {
-var car = null; for (var i = 0; i < cars.length; i++) { if (cars[i].id === b.dataset.car) { car = cars[i]; break; } }
+var car = null;
+for (var i = 0; i < cars.length; i++) { if (cars[i].id === b.dataset.car) { car = cars[i]; break; } }
 if (!car) return;
 await sb.from('profiles').update({ active_car: car }).eq('id', me.id);
-await refreshProfile(); toast('Авто активно'); renderProfileTab();
+await refreshProfile();
+toast('Авто активно');
+renderProfileTab();
 } catch(e){ toast('Ошибка'); }
 };
 });
 }
 function showCarModal(existing) {
 var c = existing || { id: uid(), brand:'', model:'', color:'', plate:'', year:'' };
-var m = document.createElement('div'); m.className = 'modal-back';
-m.innerHTML = '<div class="modal card" style="padding:0;background:#0A0A0A"><div style="padding:16px"><h3 style="font-size:17px">' + (existing?'Изменить авто':'Новое авто') + '</h3>' +
+var m = showModal(
+'<h3 style="font-size:17px">' + (existing?'Изменить авто':'Новое авто') + '</h3>' +
 '<label class="lbl">Марка</label><input class="input" id="carBrand" value="' + esc(c.brand||'') + '">' +
 '<label class="lbl">Модель</label><input class="input" id="carModel" value="' + esc(c.model||'') + '">' +
 '<label class="lbl">Цвет</label><input class="input" id="carColor" value="' + esc(c.color||'') + '">' +
 '<label class="lbl">Гос. номер</label><input class="input" id="carPlate" value="' + esc(c.plate||'') + '">' +
 '<label class="lbl">Год</label><input class="input" id="carYear" type="number" value="' + esc(c.year||'') + '">' +
-'<div class="btn-row" style="margin-top:16px"><button class="btn secondary" id="carCancel">Отмена</button><button class="btn primary" id="carSave">Сохранить</button></div></div></div>';
-if (!m.querySelector) return;
-document.body.appendChild(m);
-m.addEventListener('click', function(e){ if (e.target === m) m.remove(); });
+'<div class="btn-row" style="margin-top:16px"><button class="btn" id="carCancel">Отмена</button><button class="btn primary" id="carSave">Сохранить</button></div>'
+);
 m.querySelector('#carCancel').onclick = function(){ m.remove(); };
 m.querySelector('#carSave').onclick = async function(){
 var car = { id: c.id, brand: m.querySelector('#carBrand').value.trim(), model: m.querySelector('#carModel').value.trim(), color: m.querySelector('#carColor').value.trim(), plate: m.querySelector('#carPlate').value.trim(), year: m.querySelector('#carYear').value.trim() };
 if (!car.brand || !car.model) { toast('Заполните марку и модель'); return; }
 try {
 var cars = Array.isArray(me.cars) ? me.cars.slice() : [];
-var found = false; for (var i = 0; i < cars.length; i++) { if (cars[i].id === car.id) { cars[i] = car; found = true; break; } }
+var found = false;
+for (var i = 0; i < cars.length; i++) { if (cars[i].id === car.id) { cars[i] = car; found = true; break; } }
 if (!found) cars.push(car);
 var active = me.active_car && typeof me.active_car === 'object' ? me.active_car : null;
 if (!active) active = car;
 await sb.from('profiles').update({ cars: cars, active_car: active }).eq('id', me.id);
-await refreshProfile(); m.remove(); toast('Сохранено'); renderProfileTab();
+await refreshProfile();
+m.remove();
+toast('Сохранено');
+renderProfileTab();
 } catch(e){ toast('Ошибка: ' + e.message); }
 };
 }
@@ -1637,25 +1654,41 @@ if (realtimeChannel) { try { sb.removeChannel(realtimeChannel); } catch(e){} rea
 realtimeChannel = sb.channel('orders-stream')
 .on('postgres_changes', { event:'*', schema:'public', table:'orders' }, function(payload){
 try {
-if (me.role === 'driver' || me.role === 'owner') { if (currentTab === 'work') renderWorkTab(); }
-if (me.role === 'passenger') { if (currentTab === 'order') renderOrderTab(); }
+if (me.role === 'driver' || me.role === 'owner') {
+if (currentTab === 'work') renderWorkTab();
+}
+if (me.role === 'passenger') {
+if (currentTab === 'order') renderOrderTab();
+}
 } catch(e){ console.warn('[rt]', e); }
-}).subscribe();
+})
+.subscribe();
 } catch(e){ console.warn('[subscribeAll]', e); }
 }
 function startPolling() {
 if (driverPollInterval) { clearInterval(driverPollInterval); driverPollInterval = null; }
 if (passengerPollInterval) { clearInterval(passengerPollInterval); passengerPollInterval = null; }
-if (me.role === 'driver' || me.role === 'owner') { driverPollInterval = setInterval(pollDriverState, 5000); setTimeout(pollDriverState, 500); }
-if (me.role === 'passenger') { passengerPollInterval = setInterval(pollPassengerState, 4000); setTimeout(pollPassengerState, 500); }
+if (me.role === 'driver' || me.role === 'owner') {
+driverPollInterval = setInterval(pollDriverState, 5000);
+setTimeout(pollDriverState, 500);
+}
+if (me.role === 'passenger') {
+passengerPollInterval = setInterval(pollPassengerState, 4000);
+setTimeout(pollPassengerState, 500);
+}
 }
 async function pollDriverState() {
 if (!me || !me.is_online) return;
 try {
-var res = await sb.from('orders').select('*').is('driver_id', null).in('status', ['pending','new','searching']).order('created_at', { ascending:true });
+var res = await sb.from('orders').select('*').in('status', ['pending','new','searching']).order('created_at', { ascending:true });
 var orders = res.data || [];
 var hasNew = false;
-orders.forEach(function(o){ if (!knownOrderIds.has(o.id) && !declinedOrderIds.has(o.id)) { knownOrderIds.add(o.id); hasNew = true; } });
+orders.forEach(function(o){
+if (!knownOrderIds.has(o.id)) {
+knownOrderIds.add(o.id);
+hasNew = true;
+}
+});
 if (hasNew) startNewOrderRingtone();
 if (currentTab === 'work' && !activeDriverOrder) refreshDriverOrders();
 } catch(e){ console.warn('[pollDriverState]', e); }
@@ -1663,48 +1696,105 @@ if (currentTab === 'work' && !activeDriverOrder) refreshDriverOrders();
 async function pollPassengerState() {
 if (!me) return;
 try {
-var res = await sb.from('orders').select('*').eq('passenger_id', me.id).in('status', ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','pending_completion','done','completed']).order('created_at', { ascending:false }).limit(1).maybeSingle();
+var res = await sb.from('orders').select('*').eq('passenger_id', me.id).in('status', ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','done','completed']).order('created_at', { ascending:false }).limit(1).maybeSingle();
 var ord = res.data;
-if (!ord) { passengerLastState = { id:null, status:null, receipt_status:null, receipt_url:null, cash_paid_status:null, passenger_coming:false, wait_paid:false, rating:null, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false, is_completed_by_passenger:false }; return; }
-if (passengerLastState.id !== ord.id) { passengerLastState = { id:ord.id, status:ord.status, receipt_status:ord.receipt_status, receipt_url:ord.receipt_url, cash_paid_status:ord.cash_paid_status, passenger_coming:!!ord.passenger_coming, wait_paid:!!ord.wait_paid, rating:ord.rating, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false, is_completed_by_passenger: !!ord.is_completed_by_passenger }; }
-if (ord.receipt_url && ord.receipt_status === 'approved' && passengerLastState.receipt_status !== 'approved') { passengerLastState.receipt_approved_shown = true; playAcceptSound(); toast('Оплата подтверждена'); }
-if (ord.receipt_status === 'rejected' && passengerLastState.receipt_status !== 'rejected') { playErrorSound(); toast('Чек отклонён, загрузите повторно'); }
-if (ord.cash_paid_status === 'confirmed' && !passengerLastState.cash_confirmed_shown) { passengerLastState.cash_confirmed_shown = true; playAcceptSound(); toast('Оплата наличными подтверждена'); }
-if (ord.status === 'arrived' && !passengerLastState.arrival_shown) { passengerLastState.arrival_shown = true; startArrivalSound(); showArrivalOverlay(ord); }
-if (ord.status === 'pending_completion' && passengerLastState.status !== 'pending_completion') {
-passengerLastState.status = 'pending_completion';
-renderOrderTab();
+if (!ord) {
+passengerLastState = { id:null, status:null, receipt_status:null, receipt_url:null, cash_paid_status:null, passenger_coming:false, wait_paid:false, rating:null, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false };
+return;
 }
-if ((ord.status === 'done' || ord.status === 'completed') && reviewShownFor !== ord.id) { reviewShownFor = ord.id; stopArrivalSound(); showReviewOverlay(ord); }
-passengerLastState.status = ord.status; passengerLastState.receipt_status = ord.receipt_status; passengerLastState.receipt_url = ord.receipt_url; passengerLastState.cash_paid_status = ord.cash_paid_status; passengerLastState.passenger_coming = !!ord.passenger_coming; passengerLastState.wait_paid = !!ord.wait_paid; passengerLastState.rating = ord.rating; passengerLastState.is_completed_by_passenger = !!ord.is_completed_by_passenger;
-if (currentTab === 'order') { var hasActive = ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','pending_completion'].indexOf(ord.status) !== -1; if (hasActive) renderOrderTab(); }
+if (passengerLastState.id !== ord.id) {
+passengerLastState = { id:ord.id, status:ord.status, receipt_status:ord.receipt_status, receipt_url:ord.receipt_url, cash_paid_status:ord.cash_paid_status, passenger_coming:!!ord.passenger_coming, wait_paid:!!ord.wait_paid, rating:ord.rating, receipt_approved_shown:false, arrival_shown:false, cash_confirmed_shown:false };
+}
+if (ord.receipt_url && ord.receipt_status === 'approved' && !passengerLastState.receipt_approved_shown) {
+passengerLastState.receipt_approved_shown = true;
+playAcceptSound();
+toast('Чек подтверждён');
+}
+if (ord.receipt_status === 'rejected' && passengerLastState.receipt_status !== 'rejected') {
+playErrorSound();
+toast('Чек отклонён — загрузите повторно');
+}
+if (ord.cash_paid_status === 'confirmed' && !passengerLastState.cash_confirmed_shown) {
+passengerLastState.cash_confirmed_shown = true;
+playAcceptSound();
+toast('Оплата наличными подтверждена');
+}
+if (ord.status === 'arrived' && !passengerLastState.arrival_shown) {
+passengerLastState.arrival_shown = true;
+startArrivalSound();
+showArrivalOverlay(ord);
+}
+if ((ord.status === 'done' || ord.status === 'completed') && reviewShownFor !== ord.id) {
+reviewShownFor = ord.id;
+stopArrivalSound();
+showReviewOverlay(ord);
+}
+passengerLastState.status = ord.status;
+passengerLastState.receipt_status = ord.receipt_status;
+passengerLastState.receipt_url = ord.receipt_url;
+passengerLastState.cash_paid_status = ord.cash_paid_status;
+passengerLastState.passenger_coming = !!ord.passenger_coming;
+passengerLastState.wait_paid = !!ord.wait_paid;
+passengerLastState.rating = ord.rating;
+if (currentTab === 'order') {
+var hasActive = ['pending','new','searching','accepted','on_way','arrived','in_transit','in_progress','waiting'].indexOf(ord.status) !== -1;
+if (hasActive) renderOrderTab();
+}
 } catch(e){ console.warn('[pollPassengerState]', e); }
 }
 function showArrivalOverlay(order) {
 if (activeOverlay) { try { activeOverlay.remove(); } catch(e){} activeOverlay = null; }
-var div = document.createElement('div'); div.className = 'fullscreen-overlay arrival-popup';
-div.innerHTML = '<div class="fo-icon">' + SVG.car + '</div><div class="fo-title">Водитель на месте</div><div class="fo-sub">Подойдите к автомобилю</div><button class="fo-btn" id="ovComing">Выхожу</button>';
-document.body.appendChild(div); activeOverlay = div;
+var div = document.createElement('div');
+div.className = 'fullscreen-overlay arrival-popup';
+div.innerHTML =
+'<div class="fo-icon">' + SVG.car + '</div>' +
+'<div class="fo-title">Водитель на месте</div>' +
+'<div class="fo-sub">Подойдите к автомобилю</div>' +
+'<button class="fo-btn" id="ovComing">Выхожу</button>';
+document.body.appendChild(div);
+activeOverlay = div;
 div.querySelector('#ovComing').onclick = async function(){
-try { stopArrivalSound(); await sb.from('orders').update({ passenger_coming:true }).eq('id', order.id); try { div.remove(); } catch(e){} if (activeOverlay === div) activeOverlay = null; } catch(e){ toast('Ошибка'); }
+try {
+stopArrivalSound();
+await sb.from('orders').update({ passenger_coming:true }).eq('id', order.id);
+try { div.remove(); } catch(e){}
+if (activeOverlay === div) activeOverlay = null;
+} catch(e){ toast('Ошибка'); }
 };
 }
 function showReviewOverlay(order) {
 if (document.getElementById('reviewOverlay')) return;
 var selected = 0;
-var div = document.createElement('div'); div.className = 'fullscreen-overlay review-popup'; div.id = 'reviewOverlay';
-div.innerHTML = '<div class="fo-title">Оцените поездку</div><div class="star-rating" id="reviewStars"></div><textarea id="reviewText" placeholder="Комментарий (необязательно)"></textarea><button class="fo-btn" id="reviewSend">Отправить</button><button class="fo-btn" id="reviewSkip" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35);box-shadow:none;margin-top:8px">Пропустить</button>';
+var div = document.createElement('div');
+div.className = 'fullscreen-overlay review-popup';
+div.id = 'reviewOverlay';
+div.innerHTML =
+'<div class="fo-title">Оцените поездку</div>' +
+'<div class="star-rating" id="reviewStars"></div>' +
+'<textarea id="reviewText" placeholder="Комментарий (необязательно)"></textarea>' +
+'<button class="fo-btn" id="reviewSend">Отправить</button>' +
+'<button class="fo-btn" id="reviewSkip" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35);box-shadow:none">Пропустить</button>';
 document.body.appendChild(div);
 var stars = div.querySelector('#reviewStars');
 function renderStars() {
-var h = ''; for (var i = 1; i <= 5; i++) { h += '<button type="button" data-star="' + i + '" class="' + (i<=selected?'on':'') + '" style="width:44px;height:44px">' + SVG.star + '</button>'; }
+var h = '';
+for (var i = 1; i <= 5; i++) {
+h += '<button type="button" data-star="' + i + '" class="' + (i<=selected?'on':'') + '" style="width:44px;height:44px">' + SVG.star + '</button>';
+}
 stars.innerHTML = h;
-stars.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ selected = Number(b.dataset.star); renderStars(); }; });
+stars.querySelectorAll('button').forEach(function(b){
+b.onclick = function(){ selected = Number(b.dataset.star); renderStars(); };
+});
 }
 renderStars();
 div.querySelector('#reviewSend').onclick = async function(){
 if (!selected) { toast('Поставьте оценку'); return; }
-try { await sb.from('orders').update({ rating: selected }).eq('id', order.id); div.remove(); toast('Спасибо за отзыв'); if (currentTab === 'history') renderHistoryTab(); } catch(e){ toast('Ошибка'); }
+try {
+await sb.from('orders').update({ rating: selected }).eq('id', order.id);
+div.remove();
+toast('Спасибо за отзыв');
+if (currentTab === 'history') renderHistoryTab();
+} catch(e){ toast('Ошибка'); }
 };
 div.querySelector('#reviewSkip').onclick = function(){ div.remove(); };
 }
